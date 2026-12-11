@@ -86,13 +86,24 @@ export async function fetchFeaturedProjects(limit = 6): Promise<Project[]> {
   return all.filter((project) => project.featured).slice(0, limit);
 }
 
+/**
+ * Projects tagged with a service. When `preferredCategories` is given, projects
+ * in those categories come first, in that order, so the branding page leads
+ * with branding work rather than whichever campaign happens to be listed first.
+ */
 export async function fetchProjectsForService(
   slug: string,
   limit = 6,
+  preferredCategories: Project["category"][] = [],
 ): Promise<Project[]> {
   const all = await fetchProjects();
+  const rank = (project: Project) => {
+    const position = preferredCategories.indexOf(project.category);
+    return position === -1 ? preferredCategories.length : position;
+  };
   return all
     .filter((project) => project.services.includes(slug as Project["services"][number]))
+    .sort((a, b) => rank(a) - rank(b)) // stable, so seed order holds within a rank
     .slice(0, limit);
 }
 

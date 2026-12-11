@@ -1,9 +1,7 @@
-import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { portfolioCopy, site } from "@/content/site";
-import { projectCategories } from "@/content/projects";
+import { projectCategories, studioReel } from "@/content/projects";
 import { fetchProjects } from "@/lib/firebase/collections";
-import { cloudinaryUrl } from "@/lib/cloudinary";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schema";
 import {
@@ -17,6 +15,7 @@ import { PaperSection } from "@/components/paper/torn-edge";
 import { Reveal } from "@/components/paper/reveal";
 import { PageHero } from "@/components/sections/page-hero";
 import { ProjectCard } from "@/components/sections/project-card";
+import { MediaCarousel } from "@/components/sections/media-carousel";
 import { ContactBlock } from "@/components/sections/contact-block";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
@@ -24,7 +23,7 @@ import { ButtonLink } from "@/components/ui/button";
 export const metadata = buildMetadata({
   title: "Portfolio",
   description:
-    "Launch campaigns, brand identities, property films and websites delivered by Synovative for real-estate, hospitality and lifestyle brands.",
+    "Launch campaigns, social series, brand identities, property films and websites delivered by Synovative for real-estate developers across Mumbai.",
   path: "/portfolio",
   keywords: [
     "marketing agency portfolio",
@@ -33,14 +32,6 @@ export const metadata = buildMetadata({
     "property video portfolio",
   ],
 });
-
-/** Office tour stills, shown as a taped-up strip of photographs. */
-const OFFICE_TOUR = [
-  { image: "synovative/office/studio-floor", caption: "The studio floor" },
-  { image: "synovative/office/edit-suite", caption: "Edit suite" },
-  { image: "synovative/office/shoot-bay", caption: "Shoot bay" },
-  { image: "synovative/office/wall", caption: "The idea wall" },
-];
 
 export default async function PortfolioPage() {
   const projects = await fetchProjects();
@@ -95,7 +86,12 @@ export default async function PortfolioPage() {
             <ul className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {group.items.map((project, index) => (
                 <Reveal as="li" key={project.id} delay={(index % 3) * 90}>
-                  <ProjectCard project={project} priority={groupIndex === 0 && index < 3} />
+                  <ProjectCard
+                    project={project}
+                    // A grid of nothing but films can take their own 9:16 shape.
+                    aspect={group.slug === "films" ? "reel" : "portrait"}
+                    priority={groupIndex === 0 && index < 3}
+                  />
                 </Reveal>
               ))}
             </ul>
@@ -141,52 +137,42 @@ export default async function PortfolioPage() {
         </Container>
       </PaperSection>
 
-      {/* Office tour */}
+      {/* The studio, on camera: the agency's own reel */}
       <PaperSection tone="sunken" tearTop="var(--paper)">
         <Container className="py-24 sm:py-28">
-          <SectionHeading
-            eyebrow="Come in"
-            watermark="Office"
-            align="center"
-            title="A tour of the studio"
-            description="Strategy, design, film and development all happen within about twenty metres of each other. That is the whole trick."
-            className="mb-14"
-          />
+          <div className="grid items-center gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+            <Reveal className="relative mx-auto w-full max-w-[19rem] sm:max-w-xs">
+              <Tape className="-top-3 left-1/2 z-20 h-6 w-24 -translate-x-1/2" rotate={-5} />
+              <Sheet tiltSeed="studio-reel" maxTilt={2.2} className="p-2.5">
+                <MediaCarousel
+                  media={[studioReel]}
+                  title="Synovative brand reel"
+                  aspect="reel"
+                  sizes="(max-width: 640px) 80vw, 320px"
+                  className="rounded-md"
+                />
+                <p className="px-1 pt-3 pb-1 text-center font-hand text-lg text-ink-soft">
+                  Sound on for this one
+                </p>
+              </Sheet>
+            </Reveal>
 
-          <ul className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
-            {OFFICE_TOUR.map((shot, index) => (
-              <Reveal as="li" key={shot.caption} delay={index * 90}>
-                <figure className="relative">
-                  <Tape
-                    className="-top-3 left-1/2 z-20 h-6 w-20 -translate-x-1/2"
-                    rotate={index % 2 ? 5 : -5}
-                    tone={index % 2 ? "brand" : "accent"}
-                  />
-                  <Sheet tiltSeed={shot.caption} maxTilt={2.2} className="p-2.5">
-                    <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-paper-sunken">
-                      <Image
-                        src={cloudinaryUrl(shot.image, { width: 600, height: 750 })}
-                        alt={shot.caption}
-                        fill
-                        sizes="(max-width: 640px) 90vw, 22vw"
-                        className="object-cover"
-                      />
-                    </div>
-                    <figcaption className="px-1 pt-3 pb-1 text-center font-hand text-lg text-ink-soft">
-                      {shot.caption}
-                    </figcaption>
-                  </Sheet>
-                </figure>
-              </Reveal>
-            ))}
-          </ul>
+            <div>
+              <SectionHeading
+                eyebrow="Come in"
+                watermark="Reel"
+                title="Synovative, in forty seconds"
+                description="Strategy, design, film and development all happen within about twenty metres of each other. That is the whole trick, and this is the short version of it, told by the people who do the work."
+              />
 
-          <StickyNote tone="accent" tiltSeed="office-note" className="mx-auto mt-14 max-w-md">
-            <p className="font-hand text-xl leading-snug">
-              Want to see it in person? The kettle is always on — drop us a line
-              and come by.
-            </p>
-          </StickyNote>
+              <StickyNote tone="accent" tiltSeed="office-note" className="mt-10 max-w-md">
+                <p className="font-hand text-xl leading-snug">
+                  Want to see it in person? The kettle is always on — drop us a line
+                  and come by.
+                </p>
+              </StickyNote>
+            </div>
+          </div>
         </Container>
       </PaperSection>
 

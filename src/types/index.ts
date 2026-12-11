@@ -19,7 +19,35 @@ export type ProjectCategory =
   | "featured-videos"
   | "featured-websites"
   | "branding"
+  | "films"
   | "other-projects";
+
+/**
+ * One slide in a project card's carousel.
+ *
+ * `src`, `poster` and `preview` are local `/public` paths or Cloudinary ids,
+ * resolved the same way as `Project.image`.
+ */
+export type ProjectMedia =
+  | {
+      type: "image";
+      src: string;
+      alt?: string;
+      /**
+       * `contain` letterboxes the creative over a blurred copy of itself, for
+       * art that is not the card's own aspect ratio (square posts, 9:16 stories).
+       */
+      fit?: "cover" | "contain";
+    }
+  | {
+      type: "video";
+      /** Full film with sound, loaded only when the visitor opens it. */
+      src: string;
+      poster: string;
+      /** Short muted loop played inside the card. Falls back to `src`. */
+      preview?: string;
+      alt?: string;
+    };
 
 /** A block of copy inside a service page, rendered as a paper sheet. */
 export interface ServiceSection {
@@ -85,8 +113,13 @@ export interface Project {
   /** Services this project should appear under. */
   services: ServiceSlug[];
   summary: string;
-  /** Cloudinary public id, or an absolute URL. */
+  /**
+   * Cover image: the first thing shown, and what the admin list and share
+   * previews use. Cloudinary public id, a `/public` path, or an absolute URL.
+   */
   image: string;
+  /** Carousel slides for the project card. Without it the card shows `image`. */
+  media?: ProjectMedia[];
   /** YouTube video id for video projects. */
   youtubeId?: string;
   /** Before/after pair for the property shooting showcase. */

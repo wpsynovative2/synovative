@@ -1,29 +1,38 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
-import { categoryLabels } from "@/content/projects";
-import { blurDataUrl, cloudinaryUrl } from "@/lib/cloudinary";
+import { categoryLabels, projectMedia } from "@/content/projects";
 import { cn, seededTilt } from "@/lib/utils";
 import { Tape } from "@/components/paper/primitives";
+import { MediaCarousel, type MediaAspect } from "@/components/sections/media-carousel";
 import type { Project } from "@/types";
 
 /**
  * A portfolio project as a taped-down print: a photo on paper stock, tilted a
  * degree or two, with a strip of tape at the top corner. The tilt is derived
  * from the project id so it is stable between server and client renders.
+ *
+ * The photo is a carousel of the project's creatives (or films); any slide
+ * opens it full size. Only the caption links anywhere, so the carousel's own
+ * controls are never under a click target.
  */
 export function ProjectCard({
   project,
   priority = false,
+  aspect = "portrait",
   className,
 }: {
   project: Project;
   priority?: boolean;
+  /** `reel` (9:16) for grids made only of films; `portrait` (4:5) otherwise. */
+  aspect?: MediaAspect;
   className?: string;
 }) {
   const tilt = seededTilt(project.id, 1.8);
   const href = project.externalUrl ?? `/portfolio#${project.slug}`;
   const isExternal = Boolean(project.externalUrl);
+  const media = projectMedia(project);
+  // Legacy records carry a YouTube id instead of a self-hosted film.
+  const isYouTubeOnly = Boolean(project.youtubeId) && media.every((item) => item.type === "image");
 
   return (
     <article
@@ -38,33 +47,31 @@ export function ProjectCard({
       />
 
       <div className="sheet paper-grain h-full overflow-hidden transition-all duration-300 group-hover:-translate-y-1.5 group-hover:shadow-lift-lg">
-        {/* Portrait, matching the 4:5 campaign creatives so they show uncropped. */}
-        <div className="relative aspect-[4/5] overflow-hidden bg-paper-sunken">
-          <Image
-            src={cloudinaryUrl(project.image, { width: 800, height: 1000 })}
-            alt={`${project.title} — ${project.client}`}
-            fill
-            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
-            placeholder={blurDataUrl(project.image) ? "blur" : "empty"}
-            blurDataURL={blurDataUrl(project.image)}
-            priority={priority}
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-          />
-
-          {project.youtubeId && (
-            <span className="absolute inset-0 flex items-center justify-center">
+        <MediaCarousel
+          media={media}
+          title={`${project.title} — ${project.client}`}
+          aspect={aspect}
+          priority={priority}
+          sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 30vw"
+        >
+          {isYouTubeOnly && (
+            <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/90 text-brand shadow-lift-md transition-transform duration-300 group-hover:scale-110">
                 <Play className="ml-0.5 h-5 w-5 fill-current" />
               </span>
             </span>
           )}
 
-          <span className="absolute top-3 right-3 rounded-full bg-paper-raised/95 px-3 py-1 font-display text-[0.65rem] font-semibold tracking-[0.14em] text-brand uppercase">
-            {categoryLabels[project.category]}
-          </span>
-        </div>
+          {/* Reel cards only appear in all-film grids, where the badge would
+              repeat the heading and cover the client logo every reel puts there. */}
+          {aspect !== "reel" && (
+            <span className="pointer-events-none absolute top-3 right-3 z-[2] rounded-full bg-paper-raised/95 px-3 py-1 font-display text-[0.65rem] font-semibold tracking-[0.14em] text-brand uppercase">
+              {categoryLabels[project.category] ?? project.category}
+            </span>
+          )}
+        </MediaCarousel>
 
-        <div className="p-5">
+        <div className="relative p-5">
           <p className="font-display text-[0.7rem] font-semibold tracking-[0.16em] text-ink-faint uppercase">
             {project.client} · {project.year}
           </p>

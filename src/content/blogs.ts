@@ -12,7 +12,7 @@ export const posts: BlogPost[] = [
     title: "Your cost per lead is lying to you",
     excerpt:
       "A ₹200 lead that never picks up the phone is more expensive than a ₹900 lead that books a site visit. Here is how to measure the number that actually matters.",
-    coverImage: "synovative/blog/cost-per-lead",
+    coverImage: "/media/blog/cost-per-lead.webp",
     author: { name: "Priya Nair", role: "Head of Performance" },
     category: "Performance",
     tags: ["performance marketing", "meta ads", "lead generation"],
@@ -58,7 +58,7 @@ It takes about two hours to wire up, and it changes every budget decision you ma
     title: "The first 1.5 seconds decide the other 28",
     excerpt:
       "Reel retention graphs are brutally consistent: if you survive the first second and a half, you keep most of the audience. Here is what we changed to survive it.",
-    coverImage: "synovative/blog/reel-hooks",
+    coverImage: "/media/blog/reel-hooks.webp",
     author: { name: "Sneha Rao", role: "Content Strategist" },
     category: "Social",
     tags: ["reels", "content strategy", "social media"],
@@ -94,7 +94,7 @@ Run three hooks against the same body edit, same spend, same day. You will usual
     title: "If it fails at one centimetre, it has failed",
     excerpt:
       "Most logos are approved on a 27-inch monitor and then spend their life at the size of a thumbnail. A simple test that catches the problem before it ships.",
-    coverImage: "synovative/blog/logo-test",
+    coverImage: "/media/blog/logo-test.webp",
     author: { name: "Aditi Menon", role: "Creative Director" },
     category: "Branding",
     tags: ["branding", "logo design", "identity"],
@@ -130,7 +130,7 @@ That order costs nothing at the start of a project and saves a redesign eighteen
     title: "Four seconds, and they're gone",
     excerpt:
       "You can buy perfect traffic and still lose it before the page paints. What we check on every landing page before a single rupee of media goes live.",
-    coverImage: "synovative/blog/page-speed",
+    coverImage: "/media/blog/page-speed.webp",
     author: { name: "Vikram Deshpande", role: "Lead Developer" },
     category: "Web",
     tags: ["web development", "core web vitals", "landing pages"],
@@ -166,7 +166,7 @@ On the Nirvaana micro-site we got largest contentful paint to 0.9 seconds and fo
     title: "What flying legally in Mumbai actually involves",
     excerpt:
       "Airspace zones, pilot licensing and site permissions — the practical version, from a unit that files the paperwork every month.",
-    coverImage: "synovative/blog/drone-permits",
+    coverImage: "/media/blog/drone-permits.webp",
     author: { name: "Imran Qureshi", role: "Head of Film" },
     category: "Film",
     tags: ["drone", "property videography", "production"],
@@ -201,7 +201,7 @@ Beyond the obvious: insured, licensed shoots mean the footage is usable in paid 
     title: "How to brief an agency so you get what you wanted",
     excerpt:
       "The briefs that produce good work all share four things — and none of them is a longer document.",
-    coverImage: "synovative/blog/briefing",
+    coverImage: "/media/blog/briefing.webp",
     author: { name: "Rahul Sharma", role: "Founder & CEO" },
     category: "Strategy",
     tags: ["strategy", "agency", "process"],

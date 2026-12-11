@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { getService, services } from "@/content/services";
+import { hasFilm } from "@/content/projects";
 import { fetchProjectsForService } from "@/lib/firebase/collections";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, serviceSchema } from "@/lib/seo/schema";
@@ -56,9 +57,23 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
   const service = getService(slug);
   if (!service) notFound();
 
-  const relatedProjects = await fetchProjectsForService(service.slug, 6);
-  const videoProjects = relatedProjects.filter((project) => project.youtubeId);
-  const comparison = relatedProjects.find((project) => project.beforeAfter);
+  const projects = await fetchProjectsForService(
+    service.slug,
+    6,
+    service.relatedCategories,
+  );
+  const comparison = projects.find((project) => project.beforeAfter);
+
+  // The shoots page leads with the films themselves; everything else it has
+  // falls through to the ordinary project grid below.
+  const showReel = service.slug === "property-shooting-editing";
+  const films = showReel ? projects.filter(hasFilm) : [];
+  const youtubeFilms = showReel
+    ? projects.filter((project) => project.youtubeId && !hasFilm(project))
+    : [];
+  const relatedProjects = projects.filter(
+    (project) => !films.includes(project) && !youtubeFilms.includes(project),
+  );
 
   return (
     <>
@@ -196,7 +211,7 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
       </PaperSection>
 
       {/* Sample videos — property shooting only */}
-      {videoProjects.length > 0 && service.slug === "property-shooting-editing" && (
+      {films.length + youtubeFilms.length > 0 && (
         <PaperSection tone="paper">
           <Container className="py-24 sm:py-28">
             <SectionHeading
@@ -204,20 +219,33 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
               watermark="Reel"
               align="center"
               title="Shot, graded and delivered in-house"
-              description="Nothing here was outsourced. Same unit, from shot list to master."
+              description="Nothing here was outsourced. Same unit, from shot list to master. Tap any film to watch it with sound."
               className="mb-14"
             />
-            <ul className="grid gap-7 md:grid-cols-2">
-              {videoProjects.map((project) => (
-                <li key={project.id}>
-                  <VideoEmbed
-                    videoId={project.youtubeId!}
-                    title={`${project.title} — ${project.client}`}
-                    poster={project.image}
-                  />
-                </li>
-              ))}
-            </ul>
+
+            {films.length > 0 && (
+              <ul className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+                {films.map((project, index) => (
+                  <Reveal as="li" key={project.id} delay={(index % 3) * 90}>
+                    <ProjectCard project={project} aspect="reel" />
+                  </Reveal>
+                ))}
+              </ul>
+            )}
+
+            {youtubeFilms.length > 0 && (
+              <ul className={`grid gap-7 md:grid-cols-2 ${films.length > 0 ? "mt-12" : ""}`}>
+                {youtubeFilms.map((project) => (
+                  <li key={project.id}>
+                    <VideoEmbed
+                      videoId={project.youtubeId!}
+                      title={`${project.title} — ${project.client}`}
+                      poster={project.image}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
 
             {comparison?.beforeAfter && (
               <div className="mx-auto mt-16 max-w-4xl">

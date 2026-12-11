@@ -46,7 +46,7 @@ export const services: Service[] = [
       body: "Send us your handle. We’ll review what you’re posting, what’s getting noticed, and where there’s room to make things a lot more interesting.",
       label: "Get a free feed audit",
     },
-    relatedCategories: ["featured-posts", "featured-videos"],
+    relatedCategories: ["featured-posts", "featured-videos", "films"],
     seo: {
       title: "Social Media Marketing Agency",
       description:
@@ -99,7 +99,7 @@ export const services: Service[] = [
       body: "Half-finished logo, inconsistent files, five versions of the same brochure — that's a normal starting point. Send it over and we'll tell you what's salvageable.",
       label: "Start a branding project",
     },
-    relatedCategories: ["branding", "featured-posts"],
+    relatedCategories: ["branding", "featured-videos", "featured-websites"],
     seo: {
       title: "Branding & Identity Design Agency",
       description:
@@ -157,7 +157,7 @@ export const services: Service[] = [
       body: "Tell us the project, the site and the deadline. We'll come back with a shot list, a crew plan and a fixed quote.",
       label: "Book a property shoot",
     },
-    relatedCategories: ["featured-videos", "featured-posts"],
+    relatedCategories: ["films"],
     seo: {
       title: "Property Videography, Drone Shoots & Video Editing",
       description:
@@ -267,7 +267,7 @@ export const services: Service[] = [
       body: "Give us read access to your Meta or Google account and we'll come back with the three things costing you the most money right now.",
       label: "Request an ad audit",
     },
-    relatedCategories: ["featured-posts", "featured-websites"],
+    relatedCategories: ["featured-videos", "featured-posts"],
     seo: {
       title: "Performance Marketing — Meta & Google Ads",
       description:
