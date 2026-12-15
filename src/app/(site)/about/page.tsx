@@ -132,7 +132,7 @@ export default async function AboutPage() {
                     alt={ceo.name}
                     fill
                     sizes="(max-width: 1024px) 80vw, 380px"
-                    className="object-cover"
+                    className="object-cover object-[center_20%]"
                   />
                 </div>
                 <div className="px-2 pt-4 pb-2 text-center">

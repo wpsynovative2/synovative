@@ -207,10 +207,9 @@ export const aboutCopy = {
 export const ceo = {
   name: "Ammar Azmi",
   role: "Founder & Chief Executive Officer",
-  // Cloudinary public id, like every other image reference. Resolving through
-  // `cloudinaryUrl` means it falls back to the placeholder before media is
-  // uploaded, rather than 404ing against `public/`.
-  photo: "synovative/team/ceo",
+  // Local `/public` path; `cloudinaryUrl` passes it straight through. Swap for
+  // a Cloudinary public id (e.g. `synovative/team/ceo`) once it's uploaded.
+  photo: "/CEO-Founder.jpeg",
   quote:
     "If you can’t explain the idea, the numbers, and the why, it’s not ready.",
   bio: [

@@ -46,3 +46,5 @@ next-env.d.ts
 
 # Havy videos
 public/videos
+.vercel
+.env*
