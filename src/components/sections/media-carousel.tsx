@@ -17,6 +17,9 @@ const ASPECT = {
 
 export type MediaAspect = keyof typeof ASPECT;
 
+/** How long each slide shows while a mouse rests on the carousel. */
+const HOVER_ADVANCE_MS = 3000;
+
 function prefersReducedMotion() {
   return (
     typeof window !== "undefined" &&
@@ -60,6 +63,7 @@ export function MediaCarousel({
   const [openAt, setOpenAt] = useState<number | null>(null);
   const [inView, setInView] = useState(false);
   const [playing, setPlaying] = useState<ReadonlySet<number>>(() => new Set());
+  const [hovered, setHovered] = useState(false);
   const lightboxOpen = useAnyLightboxOpen();
 
   const count = media.length;
@@ -115,6 +119,33 @@ export function MediaCarousel({
       }
     });
   }, [hasVideo, inView, index, lightboxOpen]);
+
+  // Mouse hover only: a tap on a touch screen also fires pointerenter, and the
+  // slides shouldn't start running under a finger. Native listeners rather
+  // than React's, which treat the lightbox portal as inside the carousel.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || count < 2) return;
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType === "mouse") setHovered(true);
+    };
+    const leave = () => setHovered(false);
+    root.addEventListener("pointerenter", enter);
+    root.addEventListener("pointerleave", leave);
+    return () => {
+      root.removeEventListener("pointerenter", enter);
+      root.removeEventListener("pointerleave", leave);
+    };
+  }, [count]);
+
+  // While hovered, advance one slide every few seconds, wrapping at the end.
+  // Keyed on `index`, so an arrow, dot or swipe restarts the count.
+  useEffect(() => {
+    if (!hovered || count < 2 || openAt !== null || lightboxOpen) return;
+    if (prefersReducedMotion()) return;
+    const timer = window.setTimeout(() => goTo(index + 1), HOVER_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [hovered, count, openAt, lightboxOpen, index, goTo]);
 
   const markPlaying = (slide: number) =>
     setPlaying((current) => (current.has(slide) ? current : new Set(current).add(slide)));
