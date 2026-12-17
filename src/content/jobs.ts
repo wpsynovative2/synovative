@@ -1,6 +1,9 @@
 import type { JobPosting } from "@/types";
 
-/** Seed job postings. Replaced by Firestore records once the admin panel is live. */
+/**
+ * Job postings shown on the career page. This file is the source of truth:
+ * set a role's `status` to "closed" to take it down.
+ */
 export const jobs: JobPosting[] = [
   {
     id: "j-video-editor",

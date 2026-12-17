@@ -49,7 +49,7 @@ export function AdminCard({
 
 /**
  * Shown when a table has nothing in it — including the very common case of
- * Firebase not being connected yet, which is called out explicitly so it is not
+ * Supabase not being connected yet, which is called out explicitly so it is not
  * mistaken for "no leads have come in".
  */
 export function EmptyState({

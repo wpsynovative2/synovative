@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Play } from "lucide-react";
-import { cloudinaryUrl, cloudinaryVideoUrl } from "@/lib/cloudinary";
+import { mediaUrl } from "@/lib/media";
 import { cn } from "@/lib/utils";
 import type { ProjectMedia } from "@/types";
 import { MediaLightbox, useAnyLightboxOpen } from "./media-lightbox";
@@ -198,7 +198,7 @@ export function MediaCarousel({
               {/* Art that is not the frame's shape sits on a blur of itself. */}
               {letterbox && (
                 <Image
-                  src={cloudinaryUrl(still, { width: 64 })}
+                  src={mediaUrl(still)}
                   alt=""
                   aria-hidden="true"
                   fill
@@ -209,7 +209,7 @@ export function MediaCarousel({
 
               {item.type === "image" ? (
                 <Image
-                  src={cloudinaryUrl(item.src, { width: 800, height: 1000 })}
+                  src={mediaUrl(item.src)}
                   alt={alt}
                   fill
                   sizes={sizes}
@@ -223,7 +223,7 @@ export function MediaCarousel({
               ) : (
                 <>
                   <Image
-                    src={cloudinaryUrl(item.poster, { width: 720 })}
+                    src={mediaUrl(item.poster)}
                     alt={alt}
                     fill
                     sizes={sizes}
@@ -236,7 +236,7 @@ export function MediaCarousel({
                     ref={(node) => {
                       videoRefs.current[slide] = node;
                     }}
-                    src={cloudinaryVideoUrl(item.preview ?? item.src)}
+                    src={mediaUrl(item.preview ?? item.src)}
                     muted
                     loop
                     playsInline

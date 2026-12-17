@@ -6,7 +6,7 @@ import {
   fetchFeaturedProjects,
   fetchLatestPosts,
   fetchTestimonials,
-} from "@/lib/firebase/collections";
+} from "@/lib/data";
 import { buildMetadata } from "@/lib/seo/metadata";
 import {
   Container,
@@ -25,6 +25,9 @@ import { ServicesShowcase } from "@/components/sections/services-showcase";
 import { ContactBlock } from "@/components/sections/contact-block";
 import { ButtonLink } from "@/components/ui/button";
 import { Hero } from "@/components/sections/Hero";
+
+/** The latest-posts strip comes from Supabase; refresh it every five minutes. */
+export const revalidate = 300;
 
 export const metadata = buildMetadata({
   title: `${site.name} — ${site.tagline}`,

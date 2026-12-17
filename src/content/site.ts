@@ -16,10 +16,14 @@ export const site = {
   founded: "2019",
 
   contact: {
+    /** Sales — the primary line, used in the schema and on the contact page. */
     phone: "096734 39102",
     phoneHref: "+919673439102",
-    email: "hello@synovative.com",
-    careersEmail: "careers@synovative.com",
+    email: "sales@synovative.in",
+    /** HR — hiring and careers. */
+    hrPhone: "98344 08605",
+    hrPhoneHref: "+919834408605",
+    careersEmail: "hr@synovative.in",
   },
 
   address: {
@@ -207,8 +211,7 @@ export const aboutCopy = {
 export const ceo = {
   name: "Ammar Azmi",
   role: "Founder & Chief Executive Officer",
-  // Local `/public` path; `cloudinaryUrl` passes it straight through. Swap for
-  // a Cloudinary public id (e.g. `synovative/team/ceo`) once it's uploaded.
+  // Local `/public` path; `mediaUrl` passes it straight through.
   photo: "/CEO-Founder.jpeg",
   quote:
     "If you can’t explain the idea, the numbers, and the why, it’s not ready.",
@@ -286,9 +289,9 @@ export const realEstateTypes = [
     icon: "Building2",
   },
   {
-    title: "HOSPITALITY",
-    body: "Hotels, resorts, holiday & managed residences",
-    icon: "Hotel",
+    title: "REDEVELOPMENT",
+    body: "Society redevelopment, SRA & cluster projects",
+    icon: "HardHat",
   },
 ];
 

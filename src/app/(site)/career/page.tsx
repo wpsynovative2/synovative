@@ -1,6 +1,6 @@
 import { Briefcase, MapPin } from "lucide-react";
 import { careersCopy, site } from "@/content/site";
-import { fetchJobs } from "@/lib/firebase/collections";
+import { fetchJobs } from "@/lib/data";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, jobPostingSchema } from "@/lib/seo/schema";

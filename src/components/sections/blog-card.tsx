@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock3 } from "lucide-react";
-import { blurDataUrl, cloudinaryUrl } from "@/lib/cloudinary";
+import { mediaUrl } from "@/lib/media";
 import { cn, formatDate } from "@/lib/utils";
 import type { BlogPost } from "@/types";
 
@@ -30,12 +30,10 @@ export function BlogCard({
         )}
       >
         <Image
-          src={cloudinaryUrl(post.coverImage, { width: 900, height: 560 })}
+          src={mediaUrl(post.coverImage)}
           alt=""
           fill
           sizes={featured ? "(max-width: 640px) 90vw, 45vw" : "(max-width: 640px) 90vw, 33vw"}
-          placeholder={blurDataUrl(post.coverImage) ? "blur" : "empty"}
-          blurDataURL={blurDataUrl(post.coverImage)}
           className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
         />
         <span className="absolute top-3 left-3 rounded-full bg-brand px-3 py-1 font-display text-[0.65rem] font-semibold tracking-[0.14em] text-on-brand uppercase">

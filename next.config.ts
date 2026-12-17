@@ -3,8 +3,9 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
-      // Cloudinary — all media (images/video posters) is delivered from here.
-      new URL("https://res.cloudinary.com/**"),
+      // Supabase Storage — blog cover images in the public `blog` bucket.
+      // `next/image` resizes them, since the free plan has no transforms.
+      new URL("https://*.supabase.co/storage/v1/object/public/**"),
       // Google Business Profile reviewer avatars used by the testimonials block.
       new URL("https://lh3.googleusercontent.com/**"),
       // YouTube thumbnails for the property shooting sample videos.

@@ -36,7 +36,7 @@ export function slugify(value: string) {
     .replace(/-+/g, "-");
 }
 
-/** Rough reading time, used when a post is created from the admin panel. */
+/** Rough reading time for a post body, in minutes. */
 export function readingMinutes(body: string) {
   return Math.max(1, Math.round(body.trim().split(/\s+/).length / 200));
 }
@@ -68,6 +68,12 @@ export function seededTilt(seed: string, maxDegrees = 2.5) {
 
 export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
 
-/** Accepts Indian mobile numbers with or without +91, spaces or dashes. */
-export const isPhone = (value: string) =>
-  /^(\+?\d{1,3}[\s-]?)?[6-9]\d{9}$/.test(value.replace(/[\s-]/g, ""));
+/**
+ * Indian mobile numbers: 10 digits starting 6–9, optionally prefixed with +91,
+ * 91 or 0, with spaces, dashes, dots or brackets anywhere. Rejects filler such
+ * as 9999999999.
+ */
+export const isPhone = (value: string) => {
+  const match = /^(?:\+91|91|0)?([6-9]\d{9})$/.exec(value.replace(/[\s\-().]/g, ""));
+  return match !== null && !/^(\d)\1{9}$/.test(match[1]);
+};

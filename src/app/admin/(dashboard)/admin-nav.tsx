@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter, usePathname } from "next/navigation";
 import {
   ExternalLink,
-  FolderKanban,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -16,13 +15,13 @@ import {
 import { cn } from "@/lib/utils";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { signOut as endSession } from "./actions";
 import type { AdminUser } from "@/lib/auth/session";
 
 const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/jobs", label: "Jobs & Applications", icon: Users },
-  { href: "/admin/projects", label: "Projects", icon: FolderKanban },
 ];
 
 export function AdminNav({ user }: { user: AdminUser }) {
@@ -31,7 +30,7 @@ export function AdminNav({ user }: { user: AdminUser }) {
   const [open, setOpen] = useState(false);
 
   async function signOut() {
-    await fetch("/api/admin/session", { method: "DELETE" });
+    await endSession();
     router.replace("/admin/login");
     router.refresh();
   }

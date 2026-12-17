@@ -2,12 +2,11 @@ import { ExternalLink } from "lucide-react";
 import { contactPageCopy, faqs, fullAddress, site } from "@/content/site";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, faqSchema } from "@/lib/seo/schema";
-import { Container, SectionHeading } from "@/components/paper/primitives";
+import { Container, SectionHeading, Sheet } from "@/components/paper/primitives";
 import { PaperSection } from "@/components/paper/torn-edge";
 import { Reveal } from "@/components/paper/reveal";
 import { PageHero } from "@/components/sections/page-hero";
 import { ContactBlock } from "@/components/sections/contact-block";
-import { TornPaperMap } from "@/components/sections/torn-paper-map";
 import { JsonLd } from "@/components/seo/json-ld";
 
 export const metadata = buildMetadata({
@@ -55,13 +54,20 @@ export default function ContactPage() {
             className="mb-12"
           />
 
-          {/* The map, revealed through a hole torn in the page. */}
-          <TornPaperMap
-            src={site.mapEmbedUrl}
-            title={`Map showing the ${site.name} studio in ${site.address.locality}`}
-          />
+          <Sheet className="overflow-hidden p-2.5">
+            <div className="relative aspect-[16/10] overflow-hidden rounded-lg bg-paper-sunken sm:aspect-[21/9]">
+              <iframe
+                src={site.mapEmbedUrl}
+                title={`Map showing the ${site.name} studio in ${site.address.locality}`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                allowFullScreen
+                className="absolute inset-0 h-full w-full border-0"
+              />
+            </div>
+          </Sheet>
 
-          <div className="mt-8 flex justify-center">
+          <div className="mt-6 flex justify-center">
             <a
               href={site.mapLinkUrl}
               target="_blank"

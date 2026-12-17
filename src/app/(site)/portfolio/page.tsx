@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import { portfolioCopy, site } from "@/content/site";
 import { projectCategories, studioReel } from "@/content/projects";
-import { fetchProjects } from "@/lib/firebase/collections";
+import { fetchProjects } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schema";
 import {

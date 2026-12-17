@@ -1,6 +1,6 @@
 import { Briefcase, ExternalLink, Mail, Phone } from "lucide-react";
-import { fetchApplications, fetchJobs } from "@/lib/firebase/collections";
-import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { fetchApplications, fetchJobs } from "@/lib/data";
+import { isSupabaseConfigured } from "@/lib/supabase/admin";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import { AdminCard, AdminPage, EmptyState } from "@/components/admin/shell";
 import { ApplicationStatusSelect } from "./application-status-select";
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function JobsPage() {
   const [jobs, applications] = await Promise.all([fetchJobs(), fetchApplications(200)]);
-  const connected = isFirebaseAdminConfigured();
+  const connected = isSupabaseConfigured();
 
   // Count applications per role so each job card shows its own pipeline size.
   const countByJob = applications.reduce<Record<string, number>>((acc, application) => {
@@ -34,7 +34,7 @@ export default async function JobsPage() {
             <EmptyState
               icon={<Briefcase className="h-6 w-6" />}
               title="No open roles"
-              body="Add job documents to the `jobs` collection in Firestore to publish them on the career page."
+              body="Roles are listed in src/content/jobs.ts. Set a role's status to &quot;open&quot; there to publish it on the career page."
             />
           </AdminCard>
         ) : (
@@ -96,7 +96,7 @@ export default async function JobsPage() {
               body={
                 connected
                   ? "Candidate applications from the career page will appear here."
-                  : "Firebase isn't connected, so applications aren't being stored. Add the credentials to .env.local."
+                  : "Supabase isn't connected, so applications aren't being stored. Add the credentials to .env.local."
               }
             />
           ) : (

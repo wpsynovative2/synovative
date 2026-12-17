@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
 import { getService, services } from "@/content/services";
 import { hasFilm } from "@/content/projects";
-import { fetchProjectsForService } from "@/lib/firebase/collections";
+import { fetchProjectsForService } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema, serviceSchema } from "@/lib/seo/schema";
 import {
@@ -240,7 +240,6 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
                     <VideoEmbed
                       videoId={project.youtubeId!}
                       title={`${project.title} — ${project.client}`}
-                      poster={project.image}
                     />
                   </li>
                 ))}

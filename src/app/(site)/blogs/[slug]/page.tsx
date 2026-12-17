@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
 import { posts as seedPosts } from "@/content/blogs";
-import { fetchPost, fetchRelatedPosts } from "@/lib/firebase/collections";
-import { blurDataUrl, cloudinaryUrl } from "@/lib/cloudinary";
+import { fetchPost, fetchRelatedPosts } from "@/lib/data";
+import { mediaUrl } from "@/lib/media";
 import { formatDate } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { articleSchema, breadcrumbSchema } from "@/lib/seo/schema";
@@ -17,9 +17,15 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { JsonLd } from "@/components/seo/json-ld";
 
 /**
- * Seeded posts are prerendered at build time. Posts added later through the
- * admin panel are not in this list, so `dynamicParams` stays on and they render
- * on first request and are then cached.
+ * Re-read posts from Supabase at most every five minutes, so edits made in the
+ * Supabase dashboard reach the site without a redeploy.
+ */
+export const revalidate = 300;
+
+/**
+ * Seeded posts are prerendered at build time. Posts added later in Supabase are
+ * not in this list, so `dynamicParams` stays on and they render on first
+ * request and are then cached.
  */
 export function generateStaticParams() {
   return seedPosts
@@ -41,7 +47,7 @@ export async function generateMetadata({ params }: PageProps<"/blogs/[slug]">) {
     publishedTime: post.publishedAt,
     modifiedTime: post.updatedAt ?? post.publishedAt,
     authors: [post.author.name],
-    image: cloudinaryUrl(post.coverImage, { width: 1200, height: 630 }),
+    image: mediaUrl(post.coverImage),
   });
 }
 
@@ -119,12 +125,10 @@ export default async function BlogPostPage({ params }: PageProps<"/blogs/[slug]"
               <Sheet tiltSeed={post.slug} maxTilt={0.8} className="p-3">
                 <div className="relative aspect-[16/9] overflow-hidden rounded-lg bg-paper-sunken">
                   <Image
-                    src={cloudinaryUrl(post.coverImage, { width: 1400, height: 788 })}
+                    src={mediaUrl(post.coverImage)}
                     alt=""
                     fill
                     sizes="(max-width: 768px) 92vw, 720px"
-                    placeholder={blurDataUrl(post.coverImage) ? "blur" : "empty"}
-                    blurDataURL={blurDataUrl(post.coverImage)}
                     priority
                     className="object-cover"
                   />

@@ -1,5 +1,5 @@
 import { blogsCopy } from "@/content/site";
-import { fetchPosts } from "@/lib/firebase/collections";
+import { fetchPosts } from "@/lib/data";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schema";
 import { Container, SectionHeading } from "@/components/paper/primitives";
@@ -9,6 +9,9 @@ import { PageHero } from "@/components/sections/page-hero";
 import { BlogCard } from "@/components/sections/blog-card";
 import { CtaBand } from "@/components/sections/cta-band";
 import { JsonLd } from "@/components/seo/json-ld";
+
+/** Pick up posts published in Supabase within five minutes, without a redeploy. */
+export const revalidate = 300;
 
 export const metadata = buildMetadata({
   title: "Blog",

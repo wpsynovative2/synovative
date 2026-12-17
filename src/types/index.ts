@@ -1,10 +1,10 @@
 /**
  * Domain model shared by the public site, the admin panel and the API routes.
  *
- * Every entity is plain JSON so the same shape can come from a Firestore
- * document, from the static seed content in `src/content`, or from a form
- * submission, without any conversion layer in between. Dates are ISO 8601
- * strings for the same reason.
+ * Every entity is plain JSON so the same shape can come from a Supabase row
+ * (mapped from snake_case in `lib/data.ts`), from the static seed content in
+ * `src/content`, or from a form submission. Dates are ISO 8601 strings for the
+ * same reason.
  */
 
 export type ServiceSlug =
@@ -25,8 +25,8 @@ export type ProjectCategory =
 /**
  * One slide in a project card's carousel.
  *
- * `src`, `poster` and `preview` are local `/public` paths or Cloudinary ids,
- * resolved the same way as `Project.image`.
+ * `src`, `poster` and `preview` are local `/public` paths, resolved the same
+ * way as `Project.image`.
  */
 export type ProjectMedia =
   | {
@@ -115,7 +115,7 @@ export interface Project {
   summary: string;
   /**
    * Cover image: the first thing shown, and what the admin list and share
-   * previews use. Cloudinary public id, a `/public` path, or an absolute URL.
+   * previews use. A `/public` path or an absolute URL.
    */
   image: string;
   /** Carousel slides for the project card. Without it the card shows `image`. */
@@ -137,6 +137,10 @@ export interface BlogPost {
   excerpt: string;
   /** Markdown-ish body; rendered by `components/blog/post-body.tsx`. */
   body: string;
+  /**
+   * A file in the Supabase `blog` bucket (`covers/my-post.webp`), its full
+   * public URL, or a `/public` path for the seed posts.
+   */
   coverImage: string;
   author: { name: string; role: string; avatar?: string };
   category: string;
@@ -219,7 +223,7 @@ export interface Faq {
 export interface Lead {
   id: string;
   name: string;
-  email: string;
+  email?: string;
   phone: string;
   company?: string;
   service?: ServiceSlug | "general";
@@ -240,7 +244,7 @@ export interface JobApplication {
   phone: string;
   experience: string;
   portfolioUrl?: string;
-  /** Cloudinary URL of the uploaded résumé. */
+  /** Link to the candidate's résumé, if they gave one. */
   resumeUrl?: string;
   message: string;
   status: "new" | "shortlisted" | "interviewing" | "hired" | "rejected";

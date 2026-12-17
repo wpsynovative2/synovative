@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { cloudinaryUrl } from "@/lib/cloudinary";
+import { mediaUrl } from "@/lib/media";
 import { cn, seededTilt } from "@/lib/utils";
 import { useReveal } from "./reveal";
 import type { TeamMember } from "@/types";
@@ -97,7 +97,7 @@ export function TeamCard({ member, index }: { member: TeamMember; index: number 
           <CardCorner suit={member.suit} label="K" flipped />
           <div className="relative h-full w-full overflow-hidden rounded-lg">
             <Image
-              src={cloudinaryUrl(member.photo, { width: 640, height: 900, gravity: "face" })}
+              src={mediaUrl(member.photo)}
               alt={member.name}
               fill
               sizes="(max-width: 768px) 80vw, 320px"

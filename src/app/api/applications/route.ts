@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COLLECTIONS, createDocument } from "@/lib/firebase/collections";
+import { createApplication } from "@/lib/data";
 import { isEmail, isPhone, truncate } from "@/lib/utils";
+import { site } from "@/content/site";
 import type { ApiResult, JobApplication } from "@/types";
 
 /** Receives candidate applications from the career page. */
@@ -54,10 +55,10 @@ export async function POST(
   };
 
   try {
-    const id = await createDocument(COLLECTIONS.applications, application);
+    const id = await createApplication(application);
 
     if (!id) {
-      console.warn("[applications] Firebase not configured — not persisted:", application);
+      console.warn("[applications] Supabase not configured — not persisted:", application);
     }
 
     return NextResponse.json({ ok: true, data: { id } });
@@ -66,7 +67,7 @@ export async function POST(
     return NextResponse.json(
       {
         ok: false,
-        error: "We couldn't save that. Please email your CV to careers@synovative.com.",
+        error: `We couldn't save that. Please email your CV to ${site.contact.careersEmail}.`,
       },
       { status: 500 },
     );

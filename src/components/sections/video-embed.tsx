@@ -3,12 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Play } from "lucide-react";
-import {
-  cloudinaryUrl,
-  isCloudinaryConfigured,
-  youtubeEmbedUrl,
-  youtubeThumbnail,
-} from "@/lib/cloudinary";
+import { youtubeEmbedUrl, youtubeThumbnail } from "@/lib/media";
 
 /**
  * Click-to-load YouTube embed.
@@ -20,12 +15,9 @@ import {
 export function VideoEmbed({
   videoId,
   title,
-  poster,
 }: {
   videoId: string;
   title: string;
-  /** Optional Cloudinary poster; falls back to YouTube's own thumbnail. */
-  poster?: string;
 }) {
   const [playing, setPlaying] = useState(false);
 
@@ -47,11 +39,7 @@ export function VideoEmbed({
           aria-label={`Play video: ${title}`}
         >
           <Image
-            src={
-              poster && isCloudinaryConfigured
-                ? cloudinaryUrl(poster, { width: 1280, height: 720 })
-                : youtubeThumbnail(videoId)
-            }
+            src={youtubeThumbnail(videoId)}
             alt=""
             fill
             sizes="(max-width: 768px) 90vw, 45vw"

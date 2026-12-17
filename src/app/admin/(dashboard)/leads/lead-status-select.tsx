@@ -17,7 +17,7 @@ const TONES: Record<Lead["status"], string> = {
 
 /**
  * Inline status editor. Updates optimistically and rolls back if the action
- * fails, so a lost session or a Firebase outage cannot leave the table showing
+ * fails, so a lost session or a Supabase outage cannot leave the table showing
  * a state that was never saved.
  */
 export function LeadStatusSelect({ id, status }: { id: string; status: Lead["status"] }) {

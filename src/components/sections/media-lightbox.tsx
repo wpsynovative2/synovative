@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { cloudinaryUrl, cloudinaryVideoUrl } from "@/lib/cloudinary";
+import { mediaUrl } from "@/lib/media";
 import { getLenis } from "@/components/providers/smooth-scroll";
 import type { ProjectMedia } from "@/types";
 
@@ -134,7 +134,7 @@ export function MediaLightbox({
         {item.type === "image" ? (
           <Image
             key={item.src}
-            src={cloudinaryUrl(item.src, { width: 1600, crop: "limit" })}
+            src={mediaUrl(item.src)}
             alt={caption}
             fill
             sizes="(max-width: 1024px) 100vw, 1024px"
@@ -143,8 +143,8 @@ export function MediaLightbox({
         ) : (
           <video
             key={item.src}
-            src={cloudinaryVideoUrl(item.src)}
-            poster={cloudinaryUrl(item.poster, { width: 720, crop: "limit" })}
+            src={mediaUrl(item.src)}
+            poster={mediaUrl(item.poster)}
             controls
             autoPlay
             playsInline

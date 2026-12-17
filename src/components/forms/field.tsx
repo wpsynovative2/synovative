@@ -133,8 +133,8 @@ export function Select({
 
 /**
  * Off-screen text input that real users never see or tab into. Bots that fill
- * every field give themselves away, which stops the bulk of spam without a
- * CAPTCHA in front of genuine enquiries.
+ * every field give themselves away. It catches the crude bots for free; the
+ * enquiry form adds an invisible reCAPTCHA v3 score for the rest.
  */
 export function HoneyPot({ name = "company_website" }: { name?: string }) {
   return (

@@ -6,8 +6,9 @@ import type { ApiResult } from "@/types";
 /**
  * Publish hook: revalidates the affected pages and notifies search engines.
  *
- * Call this whenever content changes — from the admin panel after saving a
- * post, or from a Firestore trigger. Requests must carry the shared secret in
+ * Call this whenever content changes — for example from a Supabase database
+ * webhook on the `posts` table, so a new post goes live at once instead of at
+ * the next scheduled revalidation. Requests must carry the shared secret in
  * `x-revalidate-secret`; without `REVALIDATE_SECRET` set the endpoint refuses
  * every request rather than defaulting to open.
  *

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
 import { services } from "@/content/services";
 import { footerCopy, site } from "@/content/site";
 import { Container, PaperPlane } from "@/components/paper/primitives";
@@ -14,6 +14,37 @@ const COMPANY_LINKS = [
   { href: "/blogs", label: "Blogs" },
   { href: "/contact", label: "Contact us" },
 ];
+
+type ContactLine = { label: string; text: string; href: string };
+
+const PHONE_LINES: ContactLine[] = [
+  { label: "Sales", text: site.contact.phone, href: `tel:${site.contact.phoneHref}` },
+  { label: "HR", text: site.contact.hrPhone, href: `tel:${site.contact.hrPhoneHref}` },
+];
+
+const EMAIL_LINES: ContactLine[] = [
+  { label: "Sales", text: site.contact.email, href: `mailto:${site.contact.email}` },
+  { label: "HR", text: site.contact.careersEmail, href: `mailto:${site.contact.careersEmail}` },
+];
+
+/** One icon beside its stacked lines, in the same style as the address. */
+function ContactLines({ icon: Icon, lines }: { icon: LucideIcon; lines: ContactLine[] }) {
+  return (
+    <div className="flex gap-3">
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
+      <div className="space-y-1.5">
+        {lines.map((line) => (
+          <p key={line.label} className="text-white/70">
+            <span className="font-medium text-white/90">{line.label}:</span>{" "}
+            <a href={line.href} className="transition-colors hover:text-accent">
+              {line.text}
+            </a>
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -110,23 +141,11 @@ export function Footer() {
                   {site.address.locality}, {site.address.region} {site.address.postalCode}
                 </address>
               </li>
-              <li className="flex gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                <a
-                  href={`tel:${site.contact.phoneHref}`}
-                  className="text-white/70 transition-colors hover:text-accent"
-                >
-                  {site.contact.phone}
-                </a>
+              <li>
+                <ContactLines icon={Phone} lines={PHONE_LINES} />
               </li>
-              <li className="flex gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-accent" />
-                <a
-                  href={`mailto:${site.contact.email}`}
-                  className="text-white/70 transition-colors hover:text-accent"
-                >
-                  {site.contact.email}
-                </a>
+              <li>
+                <ContactLines icon={Mail} lines={EMAIL_LINES} />
               </li>
             </ul>
           </div>

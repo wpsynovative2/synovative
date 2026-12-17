@@ -2,7 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminUser } from "@/lib/auth/session";
-import { COLLECTIONS, updateDocument } from "@/lib/firebase/collections";
+import { setSubmissionStatus } from "@/lib/data";
+import { TABLES } from "@/lib/supabase/config";
+import { createAuthClient } from "@/lib/supabase/server";
 import type { ApiResult, JobApplication, Lead } from "@/types";
 
 /**
@@ -37,11 +39,8 @@ export async function updateLeadStatus(id: string, status: string): Promise<ApiR
   }
 
   try {
-    const updated = await updateDocument(COLLECTIONS.leads, id, {
-      status,
-      updatedAt: new Date().toISOString(),
-    });
-    if (!updated) return { ok: false, error: "Firebase isn't connected." };
+    const updated = await setSubmissionStatus(TABLES.leads, id, status);
+    if (!updated) return { ok: false, error: "Supabase isn't connected." };
 
     revalidatePath("/admin/leads");
     revalidatePath("/admin");
@@ -64,11 +63,8 @@ export async function updateApplicationStatus(
   }
 
   try {
-    const updated = await updateDocument(COLLECTIONS.applications, id, {
-      status,
-      updatedAt: new Date().toISOString(),
-    });
-    if (!updated) return { ok: false, error: "Firebase isn't connected." };
+    const updated = await setSubmissionStatus(TABLES.applications, id, status);
+    if (!updated) return { ok: false, error: "Supabase isn't connected." };
 
     revalidatePath("/admin/jobs");
     revalidatePath("/admin");
@@ -79,24 +75,8 @@ export async function updateApplicationStatus(
   }
 }
 
-/** Toggles whether a project appears in the home page's featured grid. */
-export async function toggleProjectFeatured(
-  id: string,
-  featured: boolean,
-): Promise<ApiResult> {
-  const denied = await requireAdmin();
-  if (denied) return denied;
-
-  try {
-    const updated = await updateDocument(COLLECTIONS.projects, id, { featured });
-    if (!updated) return { ok: false, error: "Firebase isn't connected." };
-
-    revalidatePath("/admin/projects");
-    revalidatePath("/portfolio");
-    revalidatePath("/");
-    return { ok: true, data: undefined };
-  } catch (error) {
-    console.error("[admin] toggleProjectFeatured failed:", error);
-    return { ok: false, error: "Could not save that change." };
-  }
+/** Ends the Supabase session and clears its cookies. */
+export async function signOut(): Promise<void> {
+  const supabase = await createAuthClient();
+  await supabase?.auth.signOut();
 }

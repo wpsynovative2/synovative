@@ -1,6 +1,6 @@
 import { Inbox, Mail, Phone } from "lucide-react";
-import { fetchLeads } from "@/lib/firebase/collections";
-import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { fetchLeads } from "@/lib/data";
+import { isSupabaseConfigured } from "@/lib/supabase/admin";
 import { serviceNames } from "@/content/services";
 import { formatDateTime } from "@/lib/utils";
 import { AdminCard, AdminPage, EmptyState, StatusBadge } from "@/components/admin/shell";
@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function LeadsPage() {
   const leads = await fetchLeads(200);
-  const connected = isFirebaseAdminConfigured();
+  const connected = isSupabaseConfigured();
 
   return (
     <AdminPage
@@ -26,7 +26,7 @@ export default async function LeadsPage() {
             body={
               connected
                 ? "When someone submits a form on the site, it will appear here with the page it came from."
-                : "Firebase isn't connected, so nothing is being stored. Add the credentials to .env.local to start collecting enquiries."
+                : "Supabase isn't connected, so nothing is being stored. Add the credentials to .env.local to start collecting enquiries."
             }
           />
         ) : (
@@ -50,13 +50,17 @@ export default async function LeadsPage() {
                       {lead.company && (
                         <p className="text-xs text-ink-faint">{lead.company}</p>
                       )}
-                      <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-soft">
-                        <Mail className="h-3 w-3 shrink-0 text-brand" />
-                        <a href={`mailto:${lead.email}`} className="hover:underline">
-                          {lead.email}
-                        </a>
-                      </p>
-                      <p className="flex items-center gap-1.5 text-xs text-ink-soft">
+                      {lead.email && (
+                        <p className="mt-1.5 flex items-center gap-1.5 text-xs text-ink-soft">
+                          <Mail className="h-3 w-3 shrink-0 text-brand" />
+                          <a href={`mailto:${lead.email}`} className="hover:underline">
+                            {lead.email}
+                          </a>
+                        </p>
+                      )}
+                      <p
+                        className={`${lead.email ? "" : "mt-1.5 "}flex items-center gap-1.5 text-xs text-ink-soft`}
+                      >
                         <Phone className="h-3 w-3 shrink-0 text-brand" />
                         <a href={`tel:${lead.phone}`} className="hover:underline">
                           {lead.phone}

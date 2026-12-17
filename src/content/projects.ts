@@ -77,9 +77,8 @@ export const studioReel = film(
 /* -------------------------------------------------------------------------- */
 
 /**
- * Seed portfolio, in display order within each category. Media paths point at
- * `public/media`; once the admin panel is connected to Firestore these are
- * replaced by managed records with the same shape.
+ * The portfolio, in display order within each category. This file is the
+ * source of truth for projects, and media paths point at `public/media`.
  */
 export const projects: Project[] = [
   /* ------------------------------ Campaigns ------------------------------ */

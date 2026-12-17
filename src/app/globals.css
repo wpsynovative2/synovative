@@ -399,3 +399,11 @@
 html[data-preloaded] #site-preloader {
   display: none;
 }
+
+/*
+ * reCAPTCHA v3's floating badge. Google allows hiding it as long as the form
+ * shows the "protected by reCAPTCHA" notice instead, which the lead form does.
+ */
+.grecaptcha-badge {
+  visibility: hidden;
+}

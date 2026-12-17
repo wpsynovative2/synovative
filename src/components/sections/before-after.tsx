@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { cloudinaryUrl } from "@/lib/cloudinary";
+import { mediaUrl } from "@/lib/media";
 
 /**
  * Before/after comparison for the grading showcase.
@@ -27,7 +27,7 @@ export function BeforeAfter({
       <div className="relative aspect-video select-none">
         {/* After — the full-width base layer. */}
         <Image
-          src={cloudinaryUrl(after, { width: 1400, height: 788 })}
+          src={mediaUrl(after)}
           alt={`${label} — after grading`}
           fill
           sizes="(max-width: 1024px) 92vw, 900px"
@@ -40,7 +40,7 @@ export function BeforeAfter({
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           <Image
-            src={cloudinaryUrl(before, { width: 1400, height: 788 })}
+            src={mediaUrl(before)}
             alt={`${label} — before grading`}
             fill
             sizes="(max-width: 1024px) 92vw, 900px"

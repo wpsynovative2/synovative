@@ -4,7 +4,7 @@ import { Fragment } from "react";
  * Renders the small Markdown subset blog bodies are written in.
  *
  * Deliberately not a full Markdown pipeline: posts are authored by the studio
- * (and later by the admin panel) using only `## headings`, `> quotes`,
+ * (in the Supabase `posts` table) using only `## headings`, `> quotes`,
  * `- bullets` and `**bold**`. Parsing that by hand keeps the client bundle free
  * of a Markdown library and, more importantly, keeps the output as plain React
  * elements — nothing is ever passed to `dangerouslySetInnerHTML`, so a post

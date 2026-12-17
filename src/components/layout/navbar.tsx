@@ -24,7 +24,7 @@ const LINKS = [
   { href: "/about", label: "About" },
   { href: "/services", label: "Services", dropdown: true },
   { href: "/portfolio", label: "Portfolio" },
-  { href: "/career", label: "Career" },
+  // { href: "/career", label: "Career" },
   { href: "/blogs", label: "Blogs" },
   { href: "/contact", label: "Contact" },
 ];

@@ -1,15 +1,17 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { COLLECTIONS, createDocument } from "@/lib/firebase/collections";
-import { serviceSlugs } from "@/content/services";
-import { isEmail, isPhone, truncate } from "@/lib/utils";
+import { createLead } from "@/lib/data";
+import { site } from "@/content/site";
+import { verifyRecaptcha } from "@/lib/recaptcha/verify";
+import { truncate } from "@/lib/utils";
+import { ENQUIRY_RECAPTCHA_ACTION, validateEnquiry } from "@/lib/validation/enquiry";
 import type { ApiResult, Lead } from "@/types";
 
 /**
  * Receives enquiries from the site's lead forms.
  *
- * Validation is repeated here rather than trusted from the client, and the
- * payload is truncated before storage so an oversized body cannot bloat a
- * Firestore document.
+ * Four layers, cheapest first: a per-IP rate limit, a honeypot field, the same
+ * validation rules the form runs in the browser (never trusted from the
+ * client), and a reCAPTCHA v3 score. Only then is the lead stored.
  */
 
 /** Crude per-IP rate limit. Fine for a marketing site's enquiry volume. */
@@ -56,54 +58,60 @@ export async function POST(request: NextRequest): Promise<NextResponse<ApiResult
   } catch {
     return NextResponse.json({ ok: false, error: "Malformed request." }, { status: 400 });
   }
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ ok: false, error: "Malformed request." }, { status: 400 });
+  }
 
   // Honeypot: only a bot fills the hidden field, so accept and discard.
   if (typeof body.company_website === "string" && body.company_website.trim() !== "") {
     return NextResponse.json({ ok: true, data: { id: null } });
   }
 
-  const name = String(body.name ?? "").trim();
-  const email = String(body.email ?? "").trim();
-  const phone = String(body.phone ?? "").trim();
-  const message = String(body.message ?? "").trim();
-  const company = String(body.company ?? "").trim();
-  const service = String(body.service ?? "general");
-  const source = String(body.source ?? "/");
-
-  const fieldErrors: Record<string, string> = {};
-  if (name.length < 2) fieldErrors.name = "Please tell us your name.";
-  if (!isEmail(email)) fieldErrors.email = "That email address doesn't look right.";
-  if (!isPhone(phone)) fieldErrors.phone = "Enter a 10-digit mobile number.";
-  if (message.length < 10) fieldErrors.message = "A sentence or two, please.";
-
-  if (Object.keys(fieldErrors).length > 0) {
+  const { enquiry, errors } = validateEnquiry(body);
+  if (Object.keys(errors).length > 0) {
     return NextResponse.json(
-      { ok: false, error: "Please check the highlighted fields.", fieldErrors },
+      { ok: false, error: "Please check the highlighted fields.", fieldErrors: errors },
       { status: 422 },
     );
   }
 
+  const source = String(body.source ?? "/");
+  const verdict = await verifyRecaptcha(
+    body.recaptchaToken,
+    ENQUIRY_RECAPTCHA_ACTION,
+    ip === "unknown" ? undefined : ip,
+  );
+  if (!verdict.ok) {
+    console.warn("[leads] rejected by reCAPTCHA:", verdict.reason, "from", source);
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `We couldn't confirm this enquiry came from a person. Please try again, or call us on ${site.contact.phone} or email ${site.contact.email}.`,
+      },
+      { status: 403 },
+    );
+  }
+
   const lead: Omit<Lead, "id"> = {
-    name: truncate(name, 120),
-    email: truncate(email, 160),
-    phone: truncate(phone, 24),
-    company: company ? truncate(company, 120) : undefined,
-    service: (serviceSlugs as string[]).includes(service)
-      ? (service as Lead["service"])
-      : "general",
-    message: truncate(message, 4000),
+    name: enquiry.name,
+    phone: enquiry.phone,
+    // Optional fields are left out when empty and stored as NULL.
+    ...(enquiry.email ? { email: enquiry.email } : {}),
+    ...(enquiry.company ? { company: enquiry.company } : {}),
+    service: enquiry.service,
+    message: enquiry.message,
     source: truncate(source, 200),
     status: "new",
     createdAt: new Date().toISOString(),
   };
 
   try {
-    const id = await createDocument(COLLECTIONS.leads, lead);
+    const id = await createLead(lead);
 
     if (!id) {
-      // Firebase is not configured. Accept the enquiry rather than showing an
+      // Supabase is not configured. Accept the enquiry rather than showing an
       // error the visitor can do nothing about, and log it so it is recoverable.
-      console.warn("[leads] Firebase not configured — enquiry not persisted:", lead);
+      console.warn("[leads] Supabase not configured — enquiry not persisted:", lead);
     }
 
     return NextResponse.json({ ok: true, data: { id } });

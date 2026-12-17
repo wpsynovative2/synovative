@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, Loader2, Send } from "lucide-react";
 import { isEmail, isPhone } from "@/lib/utils";
+import { site } from "@/content/site";
 import { Button } from "@/components/ui/button";
 import { Field, HoneyPot, Select, TextArea } from "./field";
 import type { ApiResult, JobPosting } from "@/types";
@@ -69,7 +70,7 @@ export function ApplicationForm({
       }
     } catch {
       setStatus("error");
-      setMessage("Something went wrong. Please email your CV to careers@synovative.com.");
+      setMessage(`Something went wrong. Please email your CV to ${site.contact.careersEmail}.`);
     }
   }
 

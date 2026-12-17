@@ -3,8 +3,8 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { aboutCopy, ceo, processSteps, realEstateTypes, site } from "@/content/site";
 import { services } from "@/content/services";
-import { fetchFeaturedProjects, fetchTestimonials } from "@/lib/firebase/collections";
-import { cloudinaryUrl } from "@/lib/cloudinary";
+import { fetchFeaturedProjects, fetchTestimonials } from "@/lib/data";
+import { mediaUrl } from "@/lib/media";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { breadcrumbSchema } from "@/lib/seo/schema";
 import {
@@ -128,7 +128,7 @@ export default async function AboutPage() {
               <Sheet tiltSeed="ceo-photo" maxTilt={2.2} className="p-3">
                 <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-paper-sunken">
                   <Image
-                    src={cloudinaryUrl(ceo.photo, { width: 800, height: 1000, gravity: "face" })}
+                    src={mediaUrl(ceo.photo)}
                     alt={ceo.name}
                     fill
                     sizes="(max-width: 1024px) 80vw, 380px"

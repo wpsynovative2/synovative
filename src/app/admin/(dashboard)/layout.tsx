@@ -5,10 +5,10 @@ import { AdminNav } from "./admin-nav";
 /**
  * Guard for every authenticated admin route.
  *
- * The check lives in the layout rather than in a proxy/middleware so that it
- * runs against a fully verified Firebase session on the server — middleware
- * cannot use the Admin SDK, and a cookie's mere presence is not proof of a
- * valid session.
+ * The check lives here rather than in `src/proxy.ts` because it must ask the
+ * Supabase Auth server about the user and re-apply the `ADMIN_EMAILS`
+ * allowlist; a cookie's mere presence is not proof of a valid session. The
+ * proxy only keeps the session fresh.
  */
 export default async function AdminDashboardLayout({
   children,

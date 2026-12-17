@@ -1,21 +1,17 @@
 import "server-only";
 
-import { cookies } from "next/headers";
-import { getAdminAuth } from "@/lib/firebase/admin";
+import { createAuthClient } from "@/lib/supabase/server";
 
 /**
- * Admin session handling.
+ * Admin session handling, on Supabase Auth.
  *
- * The browser signs in with the Firebase client SDK, posts the resulting ID
- * token to `/api/admin/session`, and gets back an httpOnly session cookie. The
- * ID token itself is never stored anywhere JavaScript can read it, and every
- * server render verifies the cookie against Firebase — including its revocation
- * state, so disabling an account logs it out immediately rather than at expiry.
+ * Sign-in happens in a Server Action, so the password and the session tokens
+ * never pass through client-side JavaScript; `@supabase/ssr` keeps the session
+ * in cookies and `src/proxy.ts` refreshes it. Every check asks the Supabase
+ * Auth server about the user, so a deleted or signed-out account loses access
+ * immediately, and every check re-applies the `ADMIN_EMAILS` allowlist, so an
+ * account is never an admin merely because it can sign in.
  */
-
-export const SESSION_COOKIE = "synovative_session";
-/** Firebase caps session cookies at 14 days. */
-export const SESSION_MAX_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 
 export interface AdminUser {
   uid: string;
@@ -23,24 +19,33 @@ export interface AdminUser {
   name: string | null;
 }
 
-/** The signed-in admin, or `null` when the request has no valid session. */
+/** The `ADMIN_EMAILS` allowlist, lower-cased. Empty means nobody gets in. */
+export function allowedAdminEmails(): string[] {
+  return (process.env.ADMIN_EMAILS ?? "")
+    .split(",")
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+}
+
+export function isAllowedAdmin(email: string | null | undefined): boolean {
+  return Boolean(email) && allowedAdminEmails().includes(email!.toLowerCase());
+}
+
+/** The signed-in admin, or `null` when the request has no valid admin session. */
 export async function getAdminUser(): Promise<AdminUser | null> {
-  const auth = getAdminAuth();
-  if (!auth) return null;
+  const supabase = await createAuthClient();
+  if (!supabase) return null;
 
-  const cookieStore = await cookies();
-  const session = cookieStore.get(SESSION_COOKIE)?.value;
-  if (!session) return null;
+  const {
+    data: { user },
+    error,
+  } = await supabase.auth.getUser();
+  if (error || !user || !isAllowedAdmin(user.email)) return null;
 
-  try {
-    const claims = await auth.verifySessionCookie(session, true);
-    return {
-      uid: claims.uid,
-      email: claims.email ?? null,
-      name: (claims.name as string | undefined) ?? null,
-    };
-  } catch {
-    // Expired, malformed or revoked — treat all three as signed out.
-    return null;
-  }
+  const metadata = user.user_metadata as { full_name?: string; name?: string } | undefined;
+  return {
+    uid: user.id,
+    email: user.email ?? null,
+    name: metadata?.full_name ?? metadata?.name ?? null,
+  };
 }

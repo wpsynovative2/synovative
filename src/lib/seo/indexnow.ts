@@ -9,8 +9,8 @@ import { absoluteUrl, SITE_URL } from "./metadata";
  *
  *  - IndexNow (Bing, Yandex, Seznam, Naver) — a single unauthenticated POST,
  *    verified by a key file served at `/{key}.txt`. Cheap and worth having on.
- *  - Google Indexing API — requires the Firebase/GCP service account to have
- *    the Indexing API enabled and the site verified in Search Console. Google
+ *  - Google Indexing API — requires a Google Cloud service account with the
+ *    Indexing API enabled and the site verified in Search Console. Google
  *    officially supports it for JobPosting and BroadcastEvent pages; other URL
  *    types are submitted on a best-effort basis.
  *
@@ -65,7 +65,7 @@ export async function pingIndexNow(paths: string[]): Promise<PingResult> {
  * dependency is not pulled in for one call.
  */
 async function getIndexingAccessToken(): Promise<string | null> {
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+  const raw = process.env.GOOGLE_SERVICE_ACCOUNT_KEY;
   if (!raw) return null;
 
   let credentials: { client_email: string; private_key: string };

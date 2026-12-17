@@ -1,13 +1,13 @@
 import type { MetadataRoute } from "next";
 import { services } from "@/content/services";
-import { fetchJobs, fetchPosts } from "@/lib/firebase/collections";
+import { fetchJobs, fetchPosts } from "@/lib/data";
 import { absoluteUrl } from "@/lib/seo/metadata";
 
 /**
  * Sitemap covering every indexable route.
  *
  * Blog posts and jobs are read through the same repository the pages use, so a
- * post published from the admin panel appears here on the next revalidation
+ * post published in Supabase appears here on the next revalidation
  * without any extra wiring. `/admin` is deliberately absent — it is also
  * disallowed in `robots.ts`.
  */

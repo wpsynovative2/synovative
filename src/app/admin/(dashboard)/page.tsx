@@ -1,12 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, Briefcase, FolderKanban, Inbox, Users } from "lucide-react";
-import {
-  fetchApplications,
-  fetchJobs,
-  fetchLeads,
-  fetchProjects,
-} from "@/lib/firebase/collections";
-import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
+import { ArrowRight, Briefcase, Inbox, NotebookPen, Users } from "lucide-react";
+import { fetchApplications, fetchJobs, fetchLeads, fetchPosts } from "@/lib/data";
+import { isSupabaseConfigured } from "@/lib/supabase/admin";
 import { formatDateTime } from "@/lib/utils";
 import { serviceNames } from "@/content/services";
 import { AdminCard, AdminPage, EmptyState, StatTile, StatusBadge } from "@/components/admin/shell";
@@ -29,14 +24,14 @@ function countSince(records: { createdAt: string }[], days: number): number {
 }
 
 export default async function AdminDashboard() {
-  const [leads, applications, jobs, projects] = await Promise.all([
+  const [leads, applications, jobs, posts] = await Promise.all([
     fetchLeads(200),
     fetchApplications(200),
     fetchJobs(),
-    fetchProjects(),
+    fetchPosts(),
   ]);
 
-  const connected = isFirebaseAdminConfigured();
+  const connected = isSupabaseConfigured();
   const newLeads = leads.filter((lead) => lead.status === "new").length;
   const leadsThisWeek = countSince(leads, 7);
 
@@ -48,11 +43,11 @@ export default async function AdminDashboard() {
       {!connected && (
         <AdminCard className="mb-8 border-accent-deep/40 bg-accent-wash p-5">
           <p className="font-display text-sm font-semibold text-ink">
-            Firebase isn&apos;t connected
+            Supabase isn&apos;t connected
           </p>
           <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
             Leads and applications are showing as empty because there is no
-            database attached. Add the Firebase values to{" "}
+            database attached. Add the Supabase values to{" "}
             <code className="font-mono text-xs">.env.local</code> and restart —
             the public site keeps working either way.
           </p>
@@ -79,10 +74,10 @@ export default async function AdminDashboard() {
           icon={<Briefcase className="h-5 w-5" />}
         />
         <StatTile
-          label="Projects"
-          value={projects.length}
-          hint={`${projects.filter((p) => p.featured).length} featured`}
-          icon={<FolderKanban className="h-5 w-5" />}
+          label="Blog posts"
+          value={posts.length}
+          hint="Published on /blogs"
+          icon={<NotebookPen className="h-5 w-5" />}
         />
       </div>
 
@@ -107,7 +102,7 @@ export default async function AdminDashboard() {
               body={
                 connected
                   ? "Submissions from the site's contact forms will land here."
-                  : "Connect Firebase to start collecting enquiries."
+                  : "Connect Supabase to start collecting enquiries."
               }
             />
           ) : (
@@ -156,7 +151,7 @@ export default async function AdminDashboard() {
               body={
                 connected
                   ? "Candidate applications from the career page will land here."
-                  : "Connect Firebase to start collecting applications."
+                  : "Connect Supabase to start collecting applications."
               }
             />
           ) : (
