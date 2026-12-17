@@ -173,12 +173,20 @@ export function MediaCarousel({
         className,
       )}
     >
-      {/* Lenis would swallow sideways trackpad swipes; let the track have them. */}
+      {/*
+        Lenis would swallow sideways trackpad swipes; let the track have them.
+        But Lenis's stylesheet also gives every `data-lenis-prevent-*` element
+        `overscroll-behavior: contain` on BOTH axes, which traps a vertical
+        swipe that starts on the track and stops the page scrolling on phones.
+        Only sideways overscroll is contained here. Inline, because Lenis's
+        CSS is unlayered and beats any Tailwind utility.
+      */}
       <div
         ref={trackRef}
         onScroll={onScroll}
         data-lenis-prevent-horizontal
-        className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
+        style={{ overscrollBehaviorX: "contain", overscrollBehaviorY: "auto" }}
+        className="no-scrollbar flex h-full snap-x snap-mandatory overflow-x-auto"
       >
         {media.map((item, slide) => {
           const alt = item.alt ?? title;

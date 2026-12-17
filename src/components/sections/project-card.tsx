@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
 import { categoryLabels, projectMedia } from "@/content/projects";
@@ -10,6 +11,12 @@ import type { Project } from "@/types";
  * A portfolio project as a taped-down print: a photo on paper stock, tilted a
  * degree or two, with a strip of tape at the top corner. The tilt is derived
  * from the project id so it is stable between server and client renders.
+ *
+ * On touch screens the card lies flat. Chrome maps a swipe into the
+ * coordinates of the element under the finger, so inside a tilted card a
+ * straight-up swipe picks up a sideways component. The carousel catches that,
+ * turns the swipe into a slide change and the page never scrolls. Even 0.3°
+ * is enough, so there is no small-tilt compromise.
  *
  * The photo is a carousel of the project's creatives (or films); any slide
  * opens it full size. Only the caption links anywhere, so the carousel's own
@@ -37,8 +44,11 @@ export function ProjectCard({
   return (
     <article
       id={project.slug}
-      className={cn("group relative scroll-mt-32", className)}
-      style={{ transform: `rotate(${tilt.toFixed(2)}deg)` }}
+      className={cn(
+        "group relative scroll-mt-32 rotate-(--tilt) any-pointer-coarse:rotate-none",
+        className,
+      )}
+      style={{ "--tilt": `${tilt.toFixed(2)}deg` } as CSSProperties}
     >
       <Tape
         className="-top-3 left-6 z-20 h-6 w-20"
