@@ -9,6 +9,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  NotebookPen,
   Users,
   X,
 } from "lucide-react";
@@ -22,6 +23,7 @@ const NAV = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
   { href: "/admin/jobs", label: "Jobs & Applications", icon: Users },
+  { href: "/admin/blogs", label: "Blog", icon: NotebookPen },
 ];
 
 export function AdminNav({ user }: { user: AdminUser }) {

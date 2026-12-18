@@ -93,8 +93,11 @@ Every page reads through `src/lib/data.ts`. There are two sources:
 | Job applications (`applications`)     | Team, services, site copy              |
 
 Blog reads fall back to the seed posts when Supabase is unconfigured, paused or
-erroring, so a database outage never takes the site down. The blog pages and
-the home page re-read posts every five minutes.
+erroring, so a database outage never takes the site down. Once Supabase
+answers it is the only source: an empty `posts` table means an empty blog.
+Saving in the admin panel refreshes the blog pages, the home page and the
+sitemap at once; they also re-read posts every five minutes, as a backstop for
+edits made in the Supabase dashboard.
 
 ### Setting up Supabase (free plan)
 
@@ -104,8 +107,10 @@ the home page re-read posts every five minutes.
    public `blog` image bucket.
 3. Copy the project URL, publishable key and secret key into `.env.local`, and
    into the host's environment variables (see *Deploying on Hostinger* below).
-4. `npm run seed:blog` copies the six existing posts and their cover images into
-   Supabase.
+4. Sign in to `/admin` → **Blog** → **Import the 6 starter posts** to put the
+   posts that ship with the site into Supabase, where they can be edited.
+   (`npm run seed:blog` does the same from the command line, and also copies
+   their covers into the bucket.)
 5. **Authentication → Sign In / Providers**: turn off *Allow new users to sign
    up*. Then **Authentication → Users → Add user** for each admin, with
    *Auto Confirm User* ticked, and list their addresses in `ADMIN_EMAILS`.
@@ -114,13 +119,18 @@ the home page re-read posts every five minutes.
 
 ### Writing a blog post
 
-1. **Storage → blog**: upload the cover image into `covers/` (images only, 5 MB
-   max; WebP at ~1400 px wide keeps the free bandwidth quota happy).
-2. **Table Editor → posts → Insert row**: fill in the fields. For
-   `cover_image`, use the file's path (`covers/my-post.webp`) or paste its public
-   URL. Keep `status` as `draft` while you work; set it to `published` to go
-   live.
-3. It appears on the site within five minutes.
+1. `/admin` → **Blog** → **New post**.
+2. Fill in the title (the URL slug follows it until you edit the slug), a
+   one-line summary, the post itself (the **Preview** tab shows it as it will
+   look), a cover image (JPG, PNG, WebP or AVIF, up to 5 MB; about 1600 × 900
+   WebP keeps the free bandwidth quota happy), a category and the author.
+3. Save as **Draft** to keep working on it, or **Published** to put it live.
+   Publishing refreshes the site at once and notifies search engines (see
+   *Automatic indexing on publish*).
+
+Editing works the same way; choosing a new cover replaces the old file in the
+bucket. **Delete post** removes the post and its uploaded cover. Changing the
+slug of a published post breaks links to its old address.
 
 ### Free-plan limits to keep in mind
 
@@ -212,8 +222,14 @@ Access is limited to the addresses in `ADMIN_EMAILS`, checked on every request.
 An empty allowlist locks the panel rather than opening it.
 
 The panel shows leads and job applications and lets you move them through their
-pipeline. It deliberately has no upload or content-editing features: blog posts
-are written in the Supabase dashboard, and projects live in the code.
+pipeline, and is where blog posts are written, edited, published and deleted
+(see *Writing a blog post*). Blog covers are the only uploads it accepts:
+projects and their media live in the code.
+
+Cover images go through a Server Action, so `next.config.ts` raises
+`serverActions.bodySizeLimit` to 6 MB (the bucket's 5 MB limit plus the post's
+text). The action checks the session, re-validates every field and reads the
+image's real type from its bytes before anything is stored.
 
 ## Theming
 

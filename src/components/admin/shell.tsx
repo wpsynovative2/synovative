@@ -84,6 +84,8 @@ const STATUS_TONES: Record<string, string> = {
   interviewing: "bg-accent-deep text-white",
   hired: "bg-[#2f7d52] text-white",
   rejected: "bg-paper-sunken text-ink-faint",
+  published: "bg-[#2f7d52] text-white",
+  draft: "bg-paper-sunken text-ink-soft",
 };
 
 export function StatusBadge({ status }: { status: string }) {

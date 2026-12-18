@@ -145,47 +145,49 @@ export default async function HomePage() {
         </Container>
       </PaperSection>
 
-      {/* Latest blogs */}
-      <PaperSection tone="sunken" tearTop="var(--paper)">
-        <Container className="py-24 sm:py-28">
-          <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
-            <SectionHeading
-              eyebrow="From the desk"
-              watermark="Journal"
-              title="Things we've written down"
-              description="Practical notes from the studio floor — what worked, what did not, and what we changed."
-            />
-            <ButtonLink
-              href="/blogs"
-              variant="paper"
-              size="sm"
-              className="shrink-0"
+      {/* Latest blogs — left out entirely while the blog has no posts */}
+      {latestPosts.length > 0 && (
+        <PaperSection tone="sunken" tearTop="var(--paper)">
+          <Container className="py-24 sm:py-28">
+            <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
+              <SectionHeading
+                eyebrow="From the desk"
+                watermark="Journal"
+                title="Things we've written down"
+                description="Practical notes from the studio floor — what worked, what did not, and what we changed."
+              />
+              <ButtonLink
+                href="/blogs"
+                variant="paper"
+                size="sm"
+                className="shrink-0"
+              >
+                All posts
+                <ArrowRight className="h-4 w-4" />
+              </ButtonLink>
+            </div>
+  
+            <ul className="grid gap-7 md:grid-cols-3">
+              {latestPosts.map((post, index) => (
+                <Reveal as="li" key={post.id} delay={index * 90}>
+                  <BlogCard post={post} />
+                </Reveal>
+              ))}
+            </ul>
+  
+            <StickyNote
+              tone="brand"
+              tiltSeed="blog-note"
+              className="mx-auto mt-14 max-w-md"
             >
-              All posts
-              <ArrowRight className="h-4 w-4" />
-            </ButtonLink>
-          </div>
-
-          <ul className="grid gap-7 md:grid-cols-3">
-            {latestPosts.map((post, index) => (
-              <Reveal as="li" key={post.id} delay={index * 90}>
-                <BlogCard post={post} />
-              </Reveal>
-            ))}
-          </ul>
-
-          <StickyNote
-            tone="brand"
-            tiltSeed="blog-note"
-            className="mx-auto mt-14 max-w-md"
-          >
-            <p className="font-hand text-xl leading-snug">
-              We publish only when we have something worth saying. Roughly twice
-              a month.
-            </p>
-          </StickyNote>
-        </Container>
-      </PaperSection>
+              <p className="font-hand text-xl leading-snug">
+                We publish only when we have something worth saying. Roughly twice
+                a month.
+              </p>
+            </StickyNote>
+          </Container>
+        </PaperSection>
+      )}
 
       <TestimonialsSection
         testimonials={testimonials}

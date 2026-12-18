@@ -11,11 +11,12 @@ import "server-only";
  * Post reads fall back to the seed posts in `src/content/blogs.ts` when
  * Supabase is not configured, is paused, or fails, so a database outage never
  * takes the marketing site down. Pages never need to know which source served
- * them.
+ * them. Once Supabase answers, it is the only source: posts are written and
+ * deleted in the admin panel, and an empty table means an empty blog.
  */
 
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
-import { TABLES } from "@/lib/supabase/config";
+import { BLOG_BUCKET, TABLES } from "@/lib/supabase/config";
 import { fetchGoogleReviews } from "@/lib/reviews";
 import { posts as seedPosts } from "@/content/blogs";
 import { jobs as seedJobs } from "@/content/jobs";
@@ -155,8 +156,8 @@ function sortByPublished(items: BlogPost[]) {
 const seedPublished = sortByPublished(seedPosts.filter((post) => post.status === "published"));
 
 /**
- * Published posts, newest first. Serves the seed posts when Supabase is not
- * configured, fails, or has no published posts yet (a fresh project).
+ * Published posts, newest first. Serves the seed posts only when Supabase is
+ * not configured or fails.
  */
 export async function fetchPosts(): Promise<BlogPost[]> {
   const db = getSupabaseAdmin();
@@ -170,8 +171,7 @@ export async function fetchPosts(): Promise<BlogPost[]> {
       .order("published_at", { ascending: false });
     if (error) throw error;
 
-    const rows = (data ?? []) as PostRow[];
-    return rows.length > 0 ? rows.map(rowToPost) : seedPublished;
+    return ((data ?? []) as PostRow[]).map(rowToPost);
   } catch (error) {
     console.error("[supabase] fetchPosts failed, serving seed posts:", error);
     return seedPublished;
@@ -197,6 +197,206 @@ export async function fetchRelatedPosts(slug: string, limit = 3): Promise<BlogPo
   const sameCategory = others.filter((post) => post.category === current.category);
   const rest = others.filter((post) => post.category !== current.category);
   return [...sameCategory, ...rest].slice(0, limit);
+}
+
+/* -------------------------------------------------------------------------- */
+/* Blog posts — admin panel                                                   */
+/* -------------------------------------------------------------------------- */
+
+/** Everything the editor saves. `coverImage` is a bucket path or a `/public` path. */
+export interface PostInput {
+  slug: string;
+  title: string;
+  excerpt: string;
+  body: string;
+  coverImage: string;
+  authorName: string;
+  authorRole: string;
+  category: string;
+  tags: string[];
+  publishedAt: string;
+  readingMinutes: number;
+  status: BlogPost["status"];
+  seoTitle: string | null;
+  seoDescription: string | null;
+}
+
+function inputToRow(input: PostInput) {
+  return {
+    slug: input.slug,
+    title: input.title,
+    excerpt: input.excerpt,
+    body: input.body,
+    cover_image: input.coverImage,
+    author_name: input.authorName,
+    author_role: input.authorRole,
+    category: input.category,
+    tags: input.tags,
+    published_at: input.publishedAt,
+    reading_minutes: input.readingMinutes,
+    status: input.status,
+    seo_title: input.seoTitle,
+    seo_description: input.seoDescription,
+  };
+}
+
+/** True for the error Postgres raises when a slug is already taken. */
+export function isDuplicateSlugError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { code?: string }).code === "23505"
+  );
+}
+
+/**
+ * Every post, drafts included, newest first. `error` is set when Supabase is
+ * not configured or the read failed, so the admin screen can say so instead of
+ * showing an empty blog.
+ */
+export async function fetchAdminPosts(): Promise<{ posts: BlogPost[]; error: string | null }> {
+  const db = getSupabaseAdmin();
+  if (!db) return { posts: [], error: "not-configured" };
+
+  try {
+    const { data, error } = await db
+      .from(TABLES.posts)
+      .select("*")
+      .order("published_at", { ascending: false });
+    if (error) throw error;
+    return { posts: ((data ?? []) as PostRow[]).map(rowToPost), error: null };
+  } catch (error) {
+    console.error("[supabase] fetchAdminPosts failed:", error);
+    return { posts: [], error: "read-failed" };
+  }
+}
+
+/** One post by id, drafts included. Null when it does not exist. */
+export async function fetchPostById(id: string): Promise<BlogPost | null> {
+  const db = getSupabaseAdmin();
+  if (!db) return null;
+
+  const { data, error } = await db.from(TABLES.posts).select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? rowToPost(data as PostRow) : null;
+}
+
+/** Returns the new post's id. Throws on a failed write, including a taken slug. */
+export async function insertPost(input: PostInput): Promise<string> {
+  const db = getSupabaseAdmin();
+  if (!db) throw new Error("Supabase is not configured");
+
+  const { data, error } = await db
+    .from(TABLES.posts)
+    .insert(inputToRow(input))
+    .select("id")
+    .single();
+  if (error) throw error;
+  return (data as { id: string }).id;
+}
+
+/** Throws when the post does not exist or the write fails. */
+export async function updatePost(id: string, input: PostInput): Promise<void> {
+  const db = getSupabaseAdmin();
+  if (!db) throw new Error("Supabase is not configured");
+
+  const { data, error } = await db
+    .from(TABLES.posts)
+    .update({ ...inputToRow(input), updated_at: new Date().toISOString() })
+    .eq("id", id)
+    .select("id");
+  if (error) throw error;
+  if (!data || data.length === 0) throw new Error(`No post with id ${id}`);
+}
+
+/** Deletes a post and returns it, or null when it was already gone. */
+export async function deletePostById(id: string): Promise<BlogPost | null> {
+  const db = getSupabaseAdmin();
+  if (!db) throw new Error("Supabase is not configured");
+
+  const { data, error } = await db.from(TABLES.posts).delete().eq("id", id).select("*");
+  if (error) throw error;
+  const row = (data as PostRow[] | null)?.[0];
+  return row ? rowToPost(row) : null;
+}
+
+/**
+ * Copies the starter posts from `src/content/blogs.ts` into Supabase so they
+ * can be edited. Their covers stay in `/public`. Posts whose slug already
+ * exists are left alone. Returns how many were added.
+ */
+export async function importSeedPosts(): Promise<number> {
+  const db = getSupabaseAdmin();
+  if (!db) throw new Error("Supabase is not configured");
+
+  const rows = seedPosts.map((post) => ({
+    ...inputToRow({
+      slug: post.slug,
+      title: post.title,
+      excerpt: post.excerpt,
+      body: post.body,
+      coverImage: post.coverImage,
+      authorName: post.author.name,
+      authorRole: post.author.role,
+      category: post.category,
+      tags: post.tags,
+      publishedAt: post.publishedAt,
+      readingMinutes: post.readingMinutes,
+      status: post.status,
+      seoTitle: post.seo?.title ?? null,
+      seoDescription: post.seo?.description ?? null,
+    }),
+    author_avatar: post.author.avatar ?? null,
+  }));
+
+  const { data, error } = await db
+    .from(TABLES.posts)
+    .upsert(rows, { onConflict: "slug", ignoreDuplicates: true })
+    .select("id");
+  if (error) throw error;
+  return data?.length ?? 0;
+}
+
+/** Covers uploaded from the admin panel live under this folder of the bucket. */
+const COVER_FOLDER = "covers";
+
+/**
+ * Stores a cover image in the `blog` bucket and returns its path there. Every
+ * upload gets a new name, so the file can be cached for a year without a stale
+ * image ever being served after a change.
+ */
+export async function uploadPostCover(
+  bytes: Uint8Array,
+  contentType: string,
+  extension: string,
+  slug: string,
+): Promise<string> {
+  const db = getSupabaseAdmin();
+  if (!db) throw new Error("Supabase is not configured");
+
+  const suffix = crypto.randomUUID().slice(0, 8);
+  const path = `${COVER_FOLDER}/${slug.slice(0, 60)}-${suffix}.${extension}`;
+  const { error } = await db.storage.from(BLOG_BUCKET).upload(path, bytes, {
+    contentType,
+    cacheControl: "31536000",
+    upsert: false,
+  });
+  if (error) throw error;
+  return path;
+}
+
+/**
+ * Deletes a cover from the bucket. Paths into `/public` (the starter posts) and
+ * outside URLs are not ours to delete and are skipped. Never throws: a stray
+ * file costs a few KB of storage, a failed delete must not undo a save.
+ */
+export async function removePostCover(coverImage: string): Promise<void> {
+  if (!coverImage.startsWith(`${COVER_FOLDER}/`)) return;
+  const db = getSupabaseAdmin();
+  if (!db) return;
+
+  const { error } = await db.storage.from(BLOG_BUCKET).remove([coverImage]);
+  if (error) console.error("[supabase] removePostCover failed:", error);
 }
 
 /* -------------------------------------------------------------------------- */

@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    serverActions: {
+      // Blog cover images are uploaded through a Server Action. The `blog`
+      // bucket caps them at 5 MB; the rest is room for the post's text and
+      // form overhead. The default (1 MB) would refuse most photos.
+      bodySizeLimit: "6mb",
+    },
+  },
   images: {
     remotePatterns: [
       // Supabase Storage — blog cover images in the public `blog` bucket.

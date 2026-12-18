@@ -2,8 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, CalendarDays, Clock3 } from "lucide-react";
-import { posts as seedPosts } from "@/content/blogs";
-import { fetchPost, fetchRelatedPosts } from "@/lib/data";
+import { fetchPost, fetchPosts, fetchRelatedPosts } from "@/lib/data";
 import { mediaUrl } from "@/lib/media";
 import { formatDate } from "@/lib/utils";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -17,20 +16,19 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { JsonLd } from "@/components/seo/json-ld";
 
 /**
- * Re-read posts from Supabase at most every five minutes, so edits made in the
- * Supabase dashboard reach the site without a redeploy.
+ * Saving in the admin panel refreshes these pages at once. The five-minute
+ * re-read is a backstop for edits made directly in the Supabase dashboard.
  */
 export const revalidate = 300;
 
 /**
- * Seeded posts are prerendered at build time. Posts added later in Supabase are
+ * Posts published at build time are prerendered. Posts published later are
  * not in this list, so `dynamicParams` stays on and they render on first
  * request and are then cached.
  */
-export function generateStaticParams() {
-  return seedPosts
-    .filter((post) => post.status === "published")
-    .map((post) => ({ slug: post.slug }));
+export async function generateStaticParams() {
+  const posts = await fetchPosts();
+  return posts.map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/blogs/[slug]">) {

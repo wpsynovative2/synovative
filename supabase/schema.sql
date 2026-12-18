@@ -15,9 +15,10 @@
 
 
 -- Blog posts -----------------------------------------------------------------
--- Write posts in Table Editor → posts. `body` uses the small Markdown subset
--- the site renders: `## heading`, `> quote`, `- bullet`, `**bold**`, and blank
--- lines between paragraphs. Set `status` to 'published' to put a post live.
+-- Posts are written in the site's admin panel (/admin/blogs), which also
+-- uploads their cover images. `body` uses the small Markdown subset the site
+-- renders: `## heading`, `> quote`, `- bullet`, `**bold**`, and blank lines
+-- between paragraphs. Only rows with `status` = 'published' are public.
 create table if not exists public.posts (
   id               uuid primary key default gen_random_uuid(),
   slug             text not null unique
