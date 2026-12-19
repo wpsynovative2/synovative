@@ -61,8 +61,33 @@ function cover(media: ProjectMedia[]): string {
 }
 
 /** Builds a project whose cover is its first slide, so the two never drift. */
-function withMedia(project: Omit<Project, "image"> & { media: ProjectMedia[] }): Project {
+function withMedia(
+  project: Omit<Project, "image"> & { media: ProjectMedia[] },
+): Project {
   return { ...project, image: cover(project.media) };
+}
+
+/** A live site: `image` is the full-page capture in public/media/websites/<slug>.webp */
+function website(
+  slug: string,
+  url: string,
+  title: string,
+  client: string,
+  summary: string,
+): Project {
+  return {
+    id: `p-${slug}-site`,
+    slug: `${slug}-website`,
+    title,
+    client,
+    category: "featured-websites",
+    services: ["website-app-development"],
+    summary,
+    image: `/media/websites/${slug}.webp`,
+    externalUrl: url,
+    featured: false,
+    year: 2026,
+  };
 }
 
 /** The agency's own reel, shown in the studio section of the portfolio page. */
@@ -188,7 +213,7 @@ export const projects: Project[] = [
     category: "featured-posts",
     services: ["social-media-marketing", "branding"],
     summary:
-      "The \"Dhyan Kidhar Hai?\" social series for Hill Galaxy Phase 2, Mira Road (E): one double-take, one amenity, one post at a time.",
+      'The "Dhyan Kidhar Hai?" social series for Hill Galaxy Phase 2, Mira Road (E): one double-take, one amenity, one post at a time.',
     media: creatives("hill-galaxy-dhyan-kidhar-hai", [
       "Mira Road ka dream destination idhar hai",
       "Modern family ki modern needs idhar hai: relaxation zones and green open spaces",
@@ -207,7 +232,7 @@ export const projects: Project[] = [
     category: "featured-posts",
     services: ["social-media-marketing", "branding"],
     summary:
-      "The \"Chosen\" social series for Imperial Garden: black-and-gold cinematic posts, each built on one reason the project gets picked.",
+      'The "Chosen" social series for Imperial Garden: black-and-gold cinematic posts, each built on one reason the project gets picked.',
     media: creatives("imperial-garden-chosen", [
       "Chosen once, valued forever: light-filled homes and a secure environment",
       "Chosen differently, built exceptionally: natural ventilation and premium finishes",
@@ -423,9 +448,9 @@ export const projects: Project[] = [
     category: "branding",
     services: ["branding"],
     summary:
-      "The \"Pyaar Ka Tohfa\" identity on site and on the street: three-panel site branding, pole banners, bus-stop ads and a newspaper insert.",
+      'The "Pyaar Ka Tohfa" identity on site and on the street: three-panel site branding, pole banners, bus-stop ads and a newspaper insert.',
     media: creatives("jk-iris-outdoor", [
-      "\"JK Iris comes\" pink newspaper insert",
+      '"JK Iris comes" pink newspaper insert',
       "Three-panel site branding: part of life, celebrate life, life finally sorted",
       "Pyaar Ka Tohfa pole banner on a city boulevard",
       "Pink-and-gold welcome ad at a city bus stop",
@@ -443,9 +468,9 @@ export const projects: Project[] = [
     summary:
       "Navy, gold and a pearl shell: the Lord of Seas identity carried onto site hoardings, pole banners and flyers in Borivali (W).",
     media: creatives("lord-of-seas-outdoor", [
-      "\"An arrival that matches your stature\" pole banner at night",
+      '"An arrival that matches your stature" pole banner at night',
       "Twin site hoardings: your golden hour, some horizons change perspective",
-      "\"Where Mumbai finally exhales\" floating flyer",
+      '"Where Mumbai finally exhales" floating flyer',
     ]),
     featured: true,
     year: 2026,
@@ -458,13 +483,13 @@ export const projects: Project[] = [
     category: "branding",
     services: ["branding"],
     summary:
-      "Taking \"Dhyan Kidhar Hai?\" off the feed in Mira Road: expressway billboards, bus shelters, street banners, flyers and newspaper inserts.",
+      'Taking "Dhyan Kidhar Hai?" off the feed in Mira Road: expressway billboards, bus shelters, street banners, flyers and newspaper inserts.',
     media: creatives("hill-galaxy-outdoor", [
-      "\"Fun ke mile ek permanent address\" billboard above the city expressway",
-      "\"Comfort aur luxury dono idhar hai\" newspaper insert",
-      "\"Health aur happiness dono ka khayal\" bus-shelter ad",
-      "\"20:80 payment scheme idhar hai\" floating flyer",
-      "\"Biggest carpet idhar hai\" pole banner",
+      '"Fun ke mile ek permanent address" billboard above the city expressway',
+      '"Comfort aur luxury dono idhar hai" newspaper insert',
+      '"Health aur happiness dono ka khayal" bus-shelter ad',
+      '"20:80 payment scheme idhar hai" floating flyer',
+      '"Biggest carpet idhar hai" pole banner',
     ]),
     featured: false,
     year: 2026,
@@ -477,11 +502,11 @@ export const projects: Project[] = [
     category: "branding",
     services: ["branding"],
     summary:
-      "The \"Chosen\" identity for Imperial Garden: site hoardings, pole banners, flyers and a newspaper insert, all in the same black and gold.",
+      'The "Chosen" identity for Imperial Garden: site hoardings, pole banners, flyers and a newspaper insert, all in the same black and gold.',
     media: creatives("imperial-garden-outdoor", [
-      "\"Chosen differently\" flyers on a desk",
-      "\"Chosen, location carefully\" newspaper insert",
-      "\"Why it's the chosen one\" pole banners at dusk",
+      '"Chosen differently" flyers on a desk',
+      '"Chosen, location carefully" newspaper insert',
+      '"Why it\'s the chosen one" pole banners at dusk',
       "Roadside site hoarding with the full Chosen series",
     ]),
     featured: false,
@@ -495,7 +520,7 @@ export const projects: Project[] = [
     category: "branding",
     services: ["branding"],
     summary:
-      "European-inspired launch hoardings for One Vara: \"Wake up in Mumbai, live like you're in Europe\", with spot-booking offers on every panel.",
+      'European-inspired launch hoardings for One Vara: "Wake up in Mumbai, live like you\'re in Europe", with spot-booking offers on every panel.',
     media: creatives("one-vara-site-hoarding", [
       "Twin One Vara site hoardings: amenities that know your routine, and Europe in Mumbai",
     ]),
@@ -504,24 +529,48 @@ export const projects: Project[] = [
   }),
 
   /* ------------------------------ Websites ------------------------------- */
-  withMedia({
-    id: "p-deep-emerald-site",
-    slug: "deep-emerald-landing-page",
-    title: "Deep Emerald — Launch Landing Page",
-    client: "Deep Group",
-    category: "featured-websites",
-    services: ["website-app-development", "branding"],
-    summary:
-      "The Ultimate Jackpot landing page for Deep Emerald, Nalasopara West, built alongside the site hoardings, pole banners and newspaper insert it shares a look with.",
-    media: creatives("deep-emerald-landing-page", [
-      "The Ultimate Jackpot landing page on a desktop monitor",
-      "Site hoardings carrying the same jackpot creative",
-      "\"Everybody loves a jackpot\" newspaper insert",
-      "\"You've unlocked the grand prize\" pole banners",
-    ]),
-    featured: false,
-    year: 2026,
-  }),
+  website(
+    "vivaanant",
+    "https://vivaanant.in/",
+    "Vivaan Anant",
+    "Vivaan Anant",
+    "Project website.",
+  ),
+  website(
+    "shantiheights",
+    "https://shantiheights.com/",
+    "Shanti Heights",
+    "Shanti Heights",
+    "Project website.",
+  ),
+  website(
+    "majestictower",
+    "https://majestictower.patilbuilders.in/",
+    "Majestic Tower",
+    "Patil Builders",
+    "Project website.",
+  ),
+  website(
+    "vaishnovyom",
+    "https://vaishnovyom-omega.vercel.app/",
+    "Vaishno Vyom",
+    "Vaishno Homes",
+    "Project website.",
+  ),
+  website(
+    "neminathvldc",
+    "https://neminathvldc.com/",
+    "Neminath VLDC",
+    "Neminath VLDC",
+    "Project website.",
+  ),
+  website(
+    "gokulhariananta",
+    "https://gokulhariananta.com/",
+    "Gokul Hari Ananta",
+    "Mehta Group",
+    "Project website.",
+  ),
 
   /* ----------------------------- Other work ------------------------------ */
   withMedia({
@@ -557,7 +606,9 @@ export function getProjectsByCategory(category: ProjectCategory): Project[] {
 
 export function getProjectsForService(slug: string, limit = 6): Project[] {
   return projects
-    .filter((project) => project.services.includes(slug as Project["services"][number]))
+    .filter((project) =>
+      project.services.includes(slug as Project["services"][number]),
+    )
     .slice(0, limit);
 }
 

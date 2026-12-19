@@ -23,12 +23,15 @@ import { CtaBand } from "@/components/sections/cta-band";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ButtonLink } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { WebsiteCard } from "@/components/sections/website-card";
 
 /** Renders `*text*` in a heading as italics. */
 function withEmphasis(text: string) {
   return text
     .split(/\*(.+?)\*/)
-    .map((part, index) => (index % 2 === 1 ? <em key={index}>{part}</em> : part));
+    .map((part, index) =>
+      index % 2 === 1 ? <em key={index}>{part}</em> : part,
+    );
 }
 
 /** All five services are known at build time, so every page is prerendered. */
@@ -39,7 +42,9 @@ export function generateStaticParams() {
 /** A slug outside the five is a 404, not a dynamically rendered page. */
 export const dynamicParams = false;
 
-export async function generateMetadata({ params }: PageProps<"/services/[service]">) {
+export async function generateMetadata({
+  params,
+}: PageProps<"/services/[service]">) {
   const { service: slug } = await params;
   const service = getService(slug);
   if (!service) return {};
@@ -52,7 +57,9 @@ export async function generateMetadata({ params }: PageProps<"/services/[service
   });
 }
 
-export default async function ServicePage({ params }: PageProps<"/services/[service]">) {
+export default async function ServicePage({
+  params,
+}: PageProps<"/services/[service]">) {
   const { service: slug } = await params;
   const service = getService(slug);
   if (!service) notFound();
@@ -117,8 +124,14 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
                 }
               />
               {service.note && (
-                <StickyNote tone="brand" tiltSeed={`${service.slug}-note`} className="mt-9 max-w-xs">
-                  <p className="font-hand text-xl leading-snug">{service.note}</p>
+                <StickyNote
+                  tone="brand"
+                  tiltSeed={`${service.slug}-note`}
+                  className="mt-9 max-w-xs"
+                >
+                  <p className="font-hand text-xl leading-snug">
+                    {service.note}
+                  </p>
                 </StickyNote>
               )}
             </div>
@@ -130,7 +143,9 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
                     <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[#2a2135]">
                       <Check className="h-3 w-3" strokeWidth={3.5} />
                     </span>
-                    <span className="text-sm leading-relaxed text-ink-soft">{deliverable}</span>
+                    <span className="text-sm leading-relaxed text-ink-soft">
+                      {deliverable}
+                    </span>
                   </div>
                 </Reveal>
               ))}
@@ -140,14 +155,19 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
       </PaperSection>
 
       {/* The service's own sections */}
-      <PaperSection tone="tint" tearTop="var(--paper)" tearBottom="var(--paper)">
+      <PaperSection
+        tone="tint"
+        tearTop="var(--paper)"
+        tearBottom="var(--paper)"
+      >
         <Container className="py-24 sm:py-28">
           <SectionHeading
             eyebrow="In detail"
             watermark="How"
             align="center"
             title={
-              service.headings?.process ?? `How ${service.name.toLowerCase()} works here`
+              service.headings?.process ??
+              `How ${service.name.toLowerCase()} works here`
             }
             className="mb-16"
           />
@@ -173,39 +193,48 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
               ))}
             </ol>
           ) : (
-          <div className="space-y-7">
-            {service.sections.map((section, index) => (
-              <Reveal key={section.title} delay={index * 60}>
-                <Sheet tiltSeed={section.title} maxTilt={0.5} className="p-7 sm:p-9">
-                  <div className="grid gap-6 lg:grid-cols-[auto_1fr] lg:gap-9">
-                    <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-wash font-display text-lg font-bold text-brand">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+            <div className="space-y-7">
+              {service.sections.map((section, index) => (
+                <Reveal key={section.title} delay={index * 60}>
+                  <Sheet
+                    tiltSeed={section.title}
+                    maxTilt={0.5}
+                    className="p-7 sm:p-9"
+                  >
+                    <div className="grid gap-6 lg:grid-cols-[auto_1fr] lg:gap-9">
+                      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-wash font-display text-lg font-bold text-brand">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
 
-                    <div>
-                      <h3 className="font-display text-xl font-semibold text-ink sm:text-2xl">
-                        {section.title}
-                      </h3>
-                      {section.body && (
-                        <p className="mt-3 leading-relaxed text-ink-soft">{section.body}</p>
-                      )}
+                      <div>
+                        <h3 className="font-display text-xl font-semibold text-ink sm:text-2xl">
+                          {section.title}
+                        </h3>
+                        {section.body && (
+                          <p className="mt-3 leading-relaxed text-ink-soft">
+                            {section.body}
+                          </p>
+                        )}
 
-                      {section.bullets && (
-                        <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
-                          {section.bullets.map((bullet) => (
-                            <li key={bullet} className="flex gap-2.5 text-sm text-ink-soft">
-                              <DoodleStar className="mt-1 h-3 w-3 shrink-0" />
-                              {bullet}
-                            </li>
-                          ))}
-                        </ul>
-                      )}
+                        {section.bullets && (
+                          <ul className="mt-5 grid gap-2.5 sm:grid-cols-2">
+                            {section.bullets.map((bullet) => (
+                              <li
+                                key={bullet}
+                                className="flex gap-2.5 text-sm text-ink-soft"
+                              >
+                                <DoodleStar className="mt-1 h-3 w-3 shrink-0" />
+                                {bullet}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </Sheet>
-              </Reveal>
-            ))}
-          </div>
+                  </Sheet>
+                </Reveal>
+              ))}
+            </div>
           )}
         </Container>
       </PaperSection>
@@ -234,7 +263,9 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
             )}
 
             {youtubeFilms.length > 0 && (
-              <ul className={`grid gap-7 md:grid-cols-2 ${films.length > 0 ? "mt-12" : ""}`}>
+              <ul
+                className={`grid gap-7 md:grid-cols-2 ${films.length > 0 ? "mt-12" : ""}`}
+              >
                 {youtubeFilms.map((project) => (
                   <li key={project.id}>
                     <VideoEmbed
@@ -267,7 +298,14 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
 
       {/* Related projects */}
       {relatedProjects.length > 0 && (
-        <PaperSection tone="paper" tearTop={service.slug === "property-shooting-editing" ? undefined : "var(--paper-tint)"}>
+        <PaperSection
+          tone="paper"
+          tearTop={
+            service.slug === "property-shooting-editing"
+              ? undefined
+              : "var(--paper-tint)"
+          }
+        >
           <Container className="py-24 sm:py-28">
             <div className="mb-14 flex flex-wrap items-end justify-between gap-6">
               <SectionHeading
@@ -279,7 +317,12 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
                   "Projects where this service did the heavy lifting."
                 }
               />
-              <ButtonLink href="/portfolio" variant="paper" size="sm" className="shrink-0">
+              <ButtonLink
+                href="/portfolio"
+                variant="paper"
+                size="sm"
+                className="shrink-0"
+              >
                 Full portfolio
                 <ArrowRight className="h-4 w-4" />
               </ButtonLink>
@@ -288,7 +331,14 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
             <ul className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
               {relatedProjects.map((project, index) => (
                 <Reveal as="li" key={project.id} delay={(index % 3) * 90}>
-                  <ProjectCard project={project} />
+                  {project.category === "featured-websites" &&
+                  project.externalUrl ? (
+                    <WebsiteCard
+                      project={{ ...project, externalUrl: project.externalUrl }}
+                    />
+                  ) : (
+                    <ProjectCard project={project} />
+                  )}
                 </Reveal>
               ))}
             </ul>
@@ -315,7 +365,10 @@ export default async function ServicePage({ params }: PageProps<"/services/[serv
                     variant="paper"
                     className="h-full w-full justify-start gap-3 rounded-2xl px-5 py-4 text-left"
                   >
-                    <Icon name={other.icon} className="h-5 w-5 shrink-0 text-brand" />
+                    <Icon
+                      name={other.icon}
+                      className="h-5 w-5 shrink-0 text-brand"
+                    />
                     <span className="font-display text-sm leading-tight font-semibold">
                       {other.name}
                     </span>
