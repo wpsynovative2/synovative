@@ -39,7 +39,7 @@ export const prepareCelebration = () => window.dispatchEvent(new Event(PREPARE_E
 export const celebrate = () => window.dispatchEvent(new Event(CELEBRATE_EVENT));
 
 /** How often a section with cards saves him for one of them. */
-const CARD_CHANCE = 0.5;
+const CARD_CHANCE = 0.85;
 /** Edge acts settle for the least bad spot, but not for one worse than this. */
 const EDGE_OVERLAP = 0.12;
 /** Once scrolling has stopped this long, stop waiting for a better card. */
@@ -156,6 +156,8 @@ export function PeekingBuddy({ line }: { line?: string }) {
       const count = (act: Act) => played.current.get(act) ?? 0;
       const least = Math.min(...pool.map(({ act }) => count(act)));
       const fresh = pool.filter(({ act }) => count(act) === least);
+      // Sitting down, saying hii and running off is his best trick; it goes first.
+      if (fresh.some(({ act }) => act === "sit")) return "sit";
       return fresh[Math.floor(Math.random() * fresh.length)]?.act ?? null;
     };
 

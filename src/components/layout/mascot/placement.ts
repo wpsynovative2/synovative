@@ -55,10 +55,14 @@ export const BUBBLE: Record<Act, { left: number; right: number; bottom: number }
 };
 
 const CARDS = ".sheet, [data-perch]";
+/** Words, measured line by line: a short heading leaves its row mostly free. */
 const TEXT =
-  "h1, h2, h3, h4, p, blockquote, summary, label, a, button, input, textarea, select, iframe, " +
+  "h1, h2, h3, h4, p, blockquote, summary, label, " +
   // Bullet points, but not the list items that hold whole cards.
   "li:not(:has(h2, h3, p, a, article, div))";
+/** Controls, measured whole. A card that is one big link is a card, not a control. */
+const CONTROL =
+  "input, textarea, select, iframe, :is(a, button):not(:has(h2, h3, h4, p, img, article, div))";
 /** Areas with a character of their own; two of him side by side looks wrong. */
 const TAKEN = '[data-buddy="hide"], [data-hero-frames]';
 
@@ -85,11 +89,23 @@ function obstacles(): Box[] {
   if (measured && now - measured.at < 50 && measured.scroll === window.scrollY) {
     return measured.boxes;
   }
-  const boxes = Array.from(document.querySelectorAll("main, footer"))
-    .filter((root) => !root.parentElement?.closest("main"))
-    .flatMap((root) => Array.from(root.querySelectorAll(`${TEXT}, ${TAKEN}`)))
-    .map((element) => element.getBoundingClientRect())
-    .filter((box) => box.width > 0 && box.bottom > 0 && box.top < window.innerHeight);
+  const onScreen = (box: DOMRect) =>
+    box.width > 0 && box.bottom > 0 && box.top < window.innerHeight;
+  const roots = Array.from(document.querySelectorAll("main, footer")).filter(
+    (root) => !root.parentElement?.closest("main"),
+  );
+  const all = (selector: string) =>
+    roots
+      .flatMap((root) => Array.from(root.querySelectorAll(selector)))
+      .filter((element) => onScreen(element.getBoundingClientRect()));
+  const range = document.createRange();
+  const boxes = [
+    ...all(`${CONTROL}, ${TAKEN}`).map((element) => element.getBoundingClientRect()),
+    ...all(TEXT).flatMap((element) => {
+      range.selectNodeContents(element);
+      return Array.from(range.getClientRects()).filter(onScreen);
+    }),
+  ];
   measured = { at: now, scroll: window.scrollY, boxes };
   return boxes;
 }
