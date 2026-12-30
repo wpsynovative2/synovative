@@ -222,7 +222,7 @@ export default async function AboutPage() {
           <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {realEstateTypes.map((type, index) => (
               <Reveal as="li" key={type.title} delay={index * 80}>
-                <div className="flex h-full items-start gap-4 rounded-2xl border border-white/15 bg-white/[0.07] p-6 transition-colors duration-200 hover:bg-white/[0.12]">
+                <div data-perch className="flex h-full items-start gap-4 rounded-2xl border border-white/15 bg-white/[0.07] p-6 transition-colors duration-200 hover:bg-white/[0.12]">
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent text-[#2a2135] shadow-lift-sm">
                     <Icon name={type.icon} className="h-5 w-5" strokeWidth={2.2} />
                   </span>

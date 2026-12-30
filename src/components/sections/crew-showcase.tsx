@@ -240,6 +240,7 @@ export function CrewShowcase({ slides, tearTop, tearBottom }: CrewShowcaseProps)
 
   return (
     <section
+      data-buddy="hide"
       ref={rootRef}
       aria-roledescription="carousel"
       aria-label="Meet the crew"

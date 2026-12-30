@@ -249,3 +249,9 @@ npm run start    # Serve the production build
 npm run lint     # ESLint
 npm run seed:blog  # Copy the seed blog posts and covers into Supabase
 ```
+
+
+# For seo
+/plugin marketplace add AgriciDaniel/claude-seo
+/plugin install claude-seo@agricidaniel-claude-seo
+/seo setup

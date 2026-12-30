@@ -108,19 +108,20 @@ export const studioReel = film(
 export const projects: Project[] = [
   /* ------------------------------ Campaigns ------------------------------ */
   withMedia({
-    id: "p-deep-emerald",
-    slug: "deep-emerald-ultimate-jackpot",
-    title: "Deep Emerald — The Ultimate Jackpot",
-    client: "Deep Group",
+    id: "p-codename-acacia",
+    slug: "codename-acacia",
+    title: "Codename Acacia — Homes & Offices",
+    client: "Rajlaxmi Park",
     category: "featured-videos",
     services: ["social-media-marketing", "branding", "performance-marketing"],
     summary:
-      "A casino-themed launch campaign for Deep Emerald, Nalasopara West, built on one promise: location, luxury and lifestyle, all three in one jackpot.",
-    media: creatives("deep-emerald-ultimate-jackpot", [
-      "The Ultimate Jackpot: location, luxury and lifestyle dealt as three winning cards",
-      "Jackpot like this: rooftop views, terrace lifestyle and a star-gazing point",
-      "The real jackpot: a family coming home to everything they need",
-      "Stop chasing luck, start choosing jackpots: connected living, everyday ease, premium address",
+      "A campaign for Codename Acacia, Saphale (W), selling 1BHK homes and offices side by side: one tower, served up as a flying carpet, a golden key and a members' card.",
+    media: creatives("codename-acacia", [
+      "Jahan rehna ek choice lage, compromise nahi: a family flying over the city on a carpet",
+      "Har umar ke liye khushiyon ka khazana: two children on a golden key swing",
+      "Pehla ghar hai, first class decision lo: the tower served under a golden cloche",
+      "Aapka business kiraye par kyun chale? The tower resting on a golden key",
+      "Aapki success ka apna workspace: a hand presenting the Codename Acacia card",
     ]),
     featured: true,
     year: 2026,

@@ -5,6 +5,7 @@ import { Check, Loader2, Send } from "lucide-react";
 import { isEmail, isPhone } from "@/lib/utils";
 import { site } from "@/content/site";
 import { Button } from "@/components/ui/button";
+import { celebrate, prepareCelebration } from "@/components/layout/peeking-buddy";
 import { Field, HoneyPot, Select, TextArea } from "./field";
 import type { ApiResult, JobPosting } from "@/types";
 
@@ -51,6 +52,7 @@ export function ApplicationForm({
       jobs.find((job) => job.id === data.jobId)?.title ?? "Open application";
 
     setStatus("sending");
+    prepareCelebration();
     try {
       const response = await fetch("/api/applications", {
         method: "POST",
@@ -61,6 +63,7 @@ export function ApplicationForm({
 
       if (result.ok) {
         setStatus("sent");
+        celebrate();
         setMessage("Application received. We read every one and reply either way.");
         form.reset();
       } else {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container, PaperPlane, StickyNote } from "@/components/paper/primitives";
 import { ButtonLink } from "@/components/ui/button";
 import { Logo } from "@/components/layout/logo";
+import { PeekingBuddy } from "@/components/layout/peeking-buddy";
 
 export const metadata = {
   title: "Page not found",
@@ -56,6 +57,8 @@ export default function NotFound() {
           </p>
         </StickyNote>
       </Container>
+
+      <PeekingBuddy line="Oops. I may have cut that page out." />
     </div>
   );
 }

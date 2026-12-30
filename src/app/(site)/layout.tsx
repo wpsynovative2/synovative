@@ -2,6 +2,7 @@ import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { JsonLd } from "@/components/seo/json-ld";
 import { SmoothScroll } from "@/components/providers/smooth-scroll";
+import { PeekingBuddy } from "@/components/layout/peeking-buddy";
 import { SitePreloader } from "@/components/layout/site-preloader";
 import { localBusinessSchema, organizationSchema, websiteSchema } from "@/lib/seo/schema";
 
@@ -30,6 +31,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <Footer />
+      <PeekingBuddy />
     </>
   );
 }

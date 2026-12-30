@@ -313,7 +313,7 @@ export function ServicesShowcase({
 
   return (
     <PaperSection tone={tone} tearTop={tearTop} tearBottom={tearBottom}>
-      <div ref={sectionRef}>
+      <div ref={sectionRef} data-buddy="hide">
         <Container size="wide" className="py-24 sm:py-28">
           <SectionHeading
             eyebrow="Move your cursor — he's watching"

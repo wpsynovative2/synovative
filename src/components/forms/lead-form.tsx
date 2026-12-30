@@ -17,6 +17,7 @@ import {
   type EnquiryField,
 } from "@/lib/validation/enquiry";
 import { Button } from "@/components/ui/button";
+import { celebrate, prepareCelebration } from "@/components/layout/peeking-buddy";
 import { Field, HoneyPot, Select, TextArea } from "./field";
 import type { ApiResult, ServiceSlug } from "@/types";
 
@@ -110,6 +111,7 @@ export function LeadForm({
 
     setStatus("sending");
     setMessage("");
+    prepareCelebration();
 
     let recaptchaToken: string | null;
     try {
@@ -132,6 +134,7 @@ export function LeadForm({
 
       if (result.ok) {
         setStatus("sent");
+        celebrate();
         setMessage("Thanks — we'll be in touch within one working day.");
         setErrors({});
         setMessageLength(0);

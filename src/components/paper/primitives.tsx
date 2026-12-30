@@ -206,6 +206,7 @@ export function StickyNote({
 
   return (
     <div
+      data-perch
       className={cn(
         "paper-grain relative p-6 shadow-lift-md",
         tone === "accent" && "bg-accent text-[#2a2135]",
